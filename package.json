@@ -1,0 +1,40 @@
+{
+  "name": "a-ultima-represa",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tools tests --max-warnings=0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "content:compile": "tsx tools/compile.ts",
+    "content:paginate": "tsx tools/paginate.ts",
+    "content:validate": "tsx tools/validate.ts",
+    "content:simulate": "tsx tools/simulate.ts",
+    "art:process": "tsx tools/process-illustrations.ts",
+    "shots": "tsx tools/shots.ts"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.16.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

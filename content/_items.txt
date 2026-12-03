@@ -1,0 +1,13 @@
+# id | nome | descrição
+carta_da_vo | Carta da Vó | Um bilhete dobrado, escrito com a letra firme de Vó Benedita.
+mapa_da_vo | Mapa da Vó | Desenhado à mão. REPRESA está circulada em caneta azul.
+lanterna_dinamo | Lanterna de dínamo | Funciona na manivela. Zumbe quando acesa.
+mascara_de_gas | Máscara de gás | Reduz a Contaminação em situações de ar ruim.
+kit_medico | Kit médico | Duas doses extras de remédio.
+estilingue | Estilingue | Dez pedras. Dano 2, silencioso.
+uniforme_azul | Uniforme azul rasgado | Farda do Consórcio, velha e remendada. Disfarce parcial.
+passe_da_comporta | Passe da Comporta | Papel plastificado com uma gota azul. Abre a Comporta.
+livro_de_anesia | Livro de Anésia | Um livro específico que a bibliotecária deseja.
+planta_7 | Planta 7 | O mapa técnico da Garganta.
+chave_da_valvula | Chave da válvula | Grande, pesada, gasta de uso.
+radio_de_bolso | Rádio de bolso | Sintoniza a Rádio Última Hora.

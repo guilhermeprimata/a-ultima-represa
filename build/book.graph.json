@@ -1,0 +1,242 @@
+{
+ "nodes": {
+  "inicio": {
+   "id": "inicio",
+   "act": 1,
+   "file": "content/act1/00_inicio.node.md",
+   "style": "normal",
+   "enter": [],
+   "endDay": false,
+   "death": false,
+   "paragraphs": [
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "O filtro morreu numa terça-feira, se é que alguém ainda conta os dias da semana."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "Você estava de vigia na boca do túnel quando ouviu: um engasgo metálico e, depois, um silêncio que pesou mais do que o barulho. Sessenta pessoas dormiam nas plataformas da Estação Paraíso, enroladas em cobertores que já foram cortinas, e nenhuma acordou. Mas você soube. Quem cresce debaixo da terra aprende a escutar as máquinas como quem escuta um coração."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "De manhã, Vó Benedita mandou chamar você. Ela fica sentada no antigo guichê de bilhetes, atrás do vidro rachado, como uma rainha num aquário seco. Tem oitenta e três anos e as mãos mais firmes da vila."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "— A membrana rasgou — disse, sem rodeios. — O Damião passou a noite tentando remendar. Não tem conserto."
+      }
+     ],
+     "quote": true
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "Sobre o balcão, ao lado da lamparina, havia três galões de plástico azul. Era toda a água limpa que restava. Você fez a conta antes que ela precisasse dizer: com racionamento, sete dias. Oito, se ninguém chorasse."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "— O Nino está com febre de novo."
+      }
+     ],
+     "quote": true
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "Ela desviou os olhos, e isso disse o resto. Seu irmão tem nove anos e nunca viu o céu sem fumaça."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "Vó Benedita empurrou um envelope pelo vão do guichê. Dentro havia um mapa desenhado à mão: linhas de metrô, setas, nomes que você só conhece de histórias contadas no escuro, como Viaduto das Almas, Rio Seco e Catedral. No canto inferior, cercada por um círculo de caneta azul, uma palavra: "
+      },
+      {
+       "t": "text",
+       "s": "REPRESA",
+       "bold": true
+      },
+      {
+       "t": "text",
+       "s": "."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "— Dizem que o Consórcio ainda vende água. Dizem também que cobra caro, e não só em cargas. — Ela fechou a sua mão sobre o envelope, e a pele dela era papel quente. — Você é rápid{o|a}, é teimos{o|a} e não tem filhos. Isso faz de você a melhor escolha e a pior notícia que eu podia dar hoje."
+      }
+     ],
+     "quote": true
+    },
+    {
+     "inlines": [
+      {
+       "t": "rule",
+       "effects": [
+        {
+         "type": "item",
+         "id": "mapa_da_vo",
+         "on": true
+        },
+        {
+         "type": "item",
+         "id": "carta_da_vo",
+         "on": true
+        }
+       ],
+       "label": "Pegue: Mapa Da Vo. Pegue: Carta Da Vo."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "Lá fora, o meio-dia ferve. Ninguém sobe antes do entardecer. Você tem algumas horas para se preparar e para decidir por onde começar."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "Damião está na oficina, de olhos vermelhos, cercado de peças que não servem para nada. Na plataforma norte, Nino dorme um sono raso, e você ainda não se despediu. E há o armário de Seu Ezequiel, morto no inverno passado, que ninguém teve coragem de abrir."
+      }
+     ]
+    },
+    {
+     "inlines": [
+      {
+       "t": "text",
+       "s": "O que você faz?"
+      }
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "kind": "choice",
+     "text": "Procura Damião na oficina",
+     "target": "v_damiao_oficina",
+     "requires": [],
+     "effects": []
+    },
+    {
+     "kind": "choice",
+     "text": "Vai até a plataforma ver Nino",
+     "target": "v_nino_plataforma",
+     "requires": [],
+     "effects": []
+    },
+    {
+     "kind": "choice",
+     "text": "Arromba o armário de Seu Ezequiel",
+     "target": "v_armario_ezequiel",
+     "requires": [],
+     "effects": []
+    },
+    {
+     "kind": "choice",
+     "text": "Não perde tempo e parte agora mesmo pelos túneis",
+     "target": "lm_entrada",
+     "requires": [],
+     "effects": []
+    }
+   ],
+   "illustration": {
+    "id": "ill_02_galoes",
+    "placement": "vignette"
+   }
+  }
+ },
+ "order": [
+  "inicio"
+ ],
+ "items": {
+  "carta_da_vo": {
+   "id": "carta_da_vo",
+   "name": "Carta da Vó",
+   "desc": "Um bilhete dobrado, escrito com a letra firme de Vó Benedita."
+  },
+  "mapa_da_vo": {
+   "id": "mapa_da_vo",
+   "name": "Mapa da Vó",
+   "desc": "Desenhado à mão. REPRESA está circulada em caneta azul."
+  },
+  "lanterna_dinamo": {
+   "id": "lanterna_dinamo",
+   "name": "Lanterna de dínamo",
+   "desc": "Funciona na manivela. Zumbe quando acesa."
+  },
+  "mascara_de_gas": {
+   "id": "mascara_de_gas",
+   "name": "Máscara de gás",
+   "desc": "Reduz a Contaminação em situações de ar ruim."
+  },
+  "kit_medico": {
+   "id": "kit_medico",
+   "name": "Kit médico",
+   "desc": "Duas doses extras de remédio."
+  },
+  "estilingue": {
+   "id": "estilingue",
+   "name": "Estilingue",
+   "desc": "Dez pedras. Dano 2, silencioso."
+  },
+  "uniforme_azul": {
+   "id": "uniforme_azul",
+   "name": "Uniforme azul rasgado",
+   "desc": "Farda do Consórcio, velha e remendada. Disfarce parcial."
+  },
+  "passe_da_comporta": {
+   "id": "passe_da_comporta",
+   "name": "Passe da Comporta",
+   "desc": "Papel plastificado com uma gota azul. Abre a Comporta."
+  },
+  "livro_de_anesia": {
+   "id": "livro_de_anesia",
+   "name": "Livro de Anésia",
+   "desc": "Um livro específico que a bibliotecária deseja."
+  },
+  "planta_7": {
+   "id": "planta_7",
+   "name": "Planta 7",
+   "desc": "O mapa técnico da Garganta."
+  },
+  "chave_da_valvula": {
+   "id": "chave_da_valvula",
+   "name": "Chave da válvula",
+   "desc": "Grande, pesada, gasta de uso."
+  },
+  "radio_de_bolso": {
+   "id": "radio_de_bolso",
+   "name": "Rádio de bolso",
+   "desc": "Sintoniza a Rádio Última Hora."
+  }
+ }
+}
