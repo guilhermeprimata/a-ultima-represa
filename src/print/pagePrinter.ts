@@ -111,12 +111,13 @@ export class PagePrinter {
 
   public async loadIllustration(id: string): Promise<HTMLImageElement | null> {
     if (this.illCache.has(id)) return this.illCache.get(id)!;
+    const embedded = (window as unknown as { __EMBEDDED_ILLS__?: Record<string, string> }).__EMBEDDED_ILLS__?.[id];
     const img = await new Promise<HTMLImageElement | null>((resolve) => {
       const el = new Image();
-      el.crossOrigin = 'anonymous';
+      if (!embedded) el.crossOrigin = 'anonymous';
       el.onload = () => resolve(el);
       el.onerror = () => resolve(null);
-      el.src = `/illustrations/${id}.png`;
+      el.src = embedded ?? `/illustrations/${id}.png`;
     });
     this.illCache.set(id, img);
     return img;

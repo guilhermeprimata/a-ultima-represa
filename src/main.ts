@@ -37,9 +37,17 @@ async function bootstrap() {
 
   await document.fonts.ready;
 
-  const [graphRes, bookRes] = await Promise.all([fetch('/book.graph.json'), fetch('/book.pages.json')]);
-  const graph = (await graphRes.json()) as BookGraph;
-  const book = (await bookRes.json()) as Book;
+  const win = window as unknown as { __EMBEDDED_GRAPH__?: BookGraph; __EMBEDDED_BOOK__?: Book };
+  let graph: BookGraph;
+  let book: Book;
+  if (win.__EMBEDDED_GRAPH__ && win.__EMBEDDED_BOOK__) {
+    graph = win.__EMBEDDED_GRAPH__;
+    book = win.__EMBEDDED_BOOK__;
+  } else {
+    const [graphRes, bookRes] = await Promise.all([fetch('/book.graph.json'), fetch('/book.pages.json')]);
+    graph = (await graphRes.json()) as BookGraph;
+    book = (await bookRes.json()) as Book;
+  }
 
   // Modo debug de papel/tinta (GDD / Prompts 3 e 4)
   if (params.get('debug') === 'ink') {
