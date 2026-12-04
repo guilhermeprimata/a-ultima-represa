@@ -89,9 +89,9 @@ export class DeskScene {
     this.scene.add(deskMesh);
 
     // Luminária quente de leitura (3000K) vinda do canto superior esquerdo
-    const lamp = new THREE.SpotLight(0xffe1b8, 34, 22, Math.PI / 2.7, 0.62, 1.3);
-    lamp.position.set(-2.9, 6.2, -2.1);
-    lamp.target.position.set(0.2, 0, 0.2);
+    const lamp = new THREE.SpotLight(0xffe6c4, 38, 22, Math.PI / 2.6, 0.58, 1.25);
+    lamp.position.set(-2.6, 6.4, -1.9);
+    lamp.target.position.set(0.15, 0, 0.25);
     lamp.castShadow = true;
     lamp.shadow.mapSize.set(2048, 2048);
     lamp.shadow.bias = -0.0004;

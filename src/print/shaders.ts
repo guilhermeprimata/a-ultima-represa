@@ -145,13 +145,14 @@ void main() {
     col *= mix(1.0, 0.86, (specks - 0.945) / 0.055);
   }
 
-  // Foxing (manchinhas castanhas pontuais em aglomerados, mais perto das bordas)
+  // Foxing (manchinhas castanhas finas e orgânicas em aglomerados, mais perto das bordas)
   if (uCleanPaper < 0.5 && uNotebook < 0.5) {
-    float cluster = fbm5(vUv * vec2(5.5, 8.0) + seedOff * 2.3);
-    float dots = vnoise(vUv * vec2(42.0, 62.0) + seedOff * 5.7);
-    float foxMask = smoothstep(0.56, 0.78, cluster) * smoothstep(0.72, 0.90, dots);
-    foxMask *= (0.35 + 0.9 * edgeExpo);
-    col = mix(col, vec3(0.66, 0.49, 0.29), foxMask * 0.42);
+    float cluster = fbm5(vUv * vec2(7.0, 10.0) + seedOff * 2.3);
+    float fineDots = fbm5(vUv * vec2(85.0, 125.0) + seedOff * 5.7);
+    float microSpecks = vnoise(vUv * vec2(170.0, 250.0) + seedOff * 9.1);
+    float foxMask = smoothstep(0.58, 0.80, cluster) * smoothstep(0.66, 0.84, fineDots) * (0.55 + 0.45 * microSpecks);
+    foxMask *= (0.30 + 0.95 * edgeExpo);
+    col = mix(col, vec3(0.62, 0.45, 0.25), foxMask * 0.38);
 
     // Manchas raras determinísticas (~8% das páginas têm anel de café, gota ou marca de dedo)
     float rStain = hash12(vec2(uSeed, 19.3));
@@ -250,9 +251,10 @@ void main() {
   }
 
   // Também há uma micro-difusão capilar nas bordas mesmo abaixo da saturação (feathering orgânico)
-  float outFactor = 0.68 * uSpreadBias;
-  float nextK = cur.r - exK * outFactor + inK * uSpreadBias;
-  float nextB = cur.g - exB * outFactor + inB * uSpreadBias;
+  // Retém mais massa no núcleo da haste para preservar nitidez e contraste de leitura
+  float outFactor = 0.46 * uSpreadBias;
+  float nextK = cur.r - exK * outFactor + inK * uSpreadBias * 0.92;
+  float nextB = cur.g - exB * outFactor + inB * uSpreadBias * 0.92;
   float nextHalo = clamp(haloAcc, 0.0, 1.0);
 
   fragColor = vec4(clamp(nextK, 0.0, 2.5), clamp(nextB, 0.0, 2.5), cur.b, nextHalo);
@@ -294,21 +296,21 @@ void main() {
   paper = mix(paper, paper * vec3(0.92, 0.84, 0.68), clamp(halo, 0.0, 1.0) * 0.16);
 
   // Assentamento: tinta acumula mais nos vales (height baixo) e menos nos picos
-  float valleyMod = mix(1.14, 0.88, height);
-  float dK = clamp(ink.r * valleyMod, 0.0, 1.8);
-  float dB = clamp(ink.g * valleyMod, 0.0, 1.8);
+  float valleyMod = mix(1.18, 0.88, height);
+  float dK = clamp(ink.r * valleyMod * 1.48, 0.0, 2.4);
+  float dB = clamp(ink.g * valleyMod * 1.35, 0.0, 2.4);
 
-  // Curva não-linear densidade -> opacidade (com desbotamento de 15 anos: max ~0.91)
-  float alphaK = (1.0 - exp(-dK * 2.15)) * 0.92;
-  float alphaB = (1.0 - exp(-dB * 2.05)) * 0.88;
+  // Curva não-linear densidade -> opacidade (contraste firme e legível, sem virar #000 digital)
+  float alphaK = (1.0 - exp(-dK * 2.75)) * 0.96;
+  float alphaB = (1.0 - exp(-dB * 2.25)) * 0.90;
 
-  // Preto quente de offset antigo (#1E1B18) e azul caneta Bic (#1A47A6)
-  vec3 colK = vec3(0.118, 0.106, 0.094);
+  // Preto quente de offset antigo (#14110E) e azul caneta Bic (#1A47A6)
+  vec3 colK = vec3(0.078, 0.067, 0.056);
   vec3 colB = vec3(0.102, 0.278, 0.651);
 
   // Multiplicação orgânica sobre o papel (a textura do papel transparece levemente na tinta!)
-  vec3 res = mix(paper, paper * mix(vec3(1.0), colK * 1.15, 0.92), alphaK);
-  res = mix(res, mix(colB, paper * colB * 1.3, 0.35), alphaB * 0.92);
+  vec3 res = mix(paper, paper * mix(vec3(1.0), colK * 1.08, 0.96), alphaK);
+  res = mix(res, mix(colB, paper * colB * 1.3, 0.32), alphaB * 0.93);
 
   fragColor = vec4(res, 1.0);
 }

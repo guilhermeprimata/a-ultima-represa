@@ -187,6 +187,8 @@ export class PagePrinter {
     ctx.scale(scale, scale);
 
     let glyphIdx = 0;
+    let lastLineY = -999;
+    let lastRightX = -999;
     for (const it of page.items) {
       if (it.k === 'ill') {
         const img = ills.get(it.id);
@@ -228,7 +230,12 @@ export class PagePrinter {
 
       // Variação de pressão por linha
       const linePress = 0.92 + hash(seed + Math.round(it.y) * 0.37) * 0.14;
+      const isPunct = /^[,.;:!?)–—]/.test(text);
       let cx = it.x;
+      if (Math.abs(it.y - lastLineY) < 2.0 && !isPunct) {
+        const minGap = it.size * 0.26;
+        if (cx < lastRightX + minGap) cx = lastRightX + minGap;
+      }
       const isBlue = it.ink === 'b';
 
       // Para números grandes e corpo de texto, aplicamos micro-imperfeição por glifo
@@ -240,11 +247,11 @@ export class PagePrinter {
           const jY = (hash(gSeed) - 0.5) * 0.65;
           const rot = (hash(gSeed + 3.7) - 0.5) * 0.0052; // ±0.15°
           const pageGrad = 1.0 + tiltInk * ((cx / PAGE_W) - 0.5);
-          // Densidade por glifo entre 0.80 e 1.08 (acima de 1.0 força transbordamento capilar!)
-          let dens = (0.82 + hash(gSeed + 7.3) * 0.25) * linePress * pageGrad;
-          // Rara falha de tinta de prensa (~0.6% dos glifos)
-          if (hash(gSeed + 13.9) < 0.006) dens *= 0.62;
-          const v = Math.max(0, Math.min(255, Math.round(dens * 235)));
+          // Densidade por glifo entre 0.88 e 1.08 (contraste mais nítido com micro-variação de prensa)
+          let dens = (0.88 + hash(gSeed + 7.3) * 0.22) * linePress * pageGrad;
+          // Rara falha de tinta de prensa (~0.4% dos glifos)
+          if (hash(gSeed + 13.9) < 0.004) dens *= 0.72;
+          const v = Math.max(0, Math.min(255, Math.round(dens * 248)));
           ctx.fillStyle = isBlue ? `rgb(0, ${v}, 0)` : `rgb(${v}, 0, 0)`;
 
           ctx.save();
@@ -256,6 +263,8 @@ export class PagePrinter {
         cx += adv;
         glyphIdx++;
       }
+      lastLineY = it.y;
+      lastRightX = cx;
     }
 
     // Marca de dedo de grafite ("Dedo na página" usado nesta página)

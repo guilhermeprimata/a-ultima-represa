@@ -26,7 +26,8 @@ const ctx = canvas.getContext('2d');
 
 const measure = (font: string, text: string): number => {
   ctx.font = font;
-  return ctx.measureText(text).width;
+  // Margem de 1.07x para casar exatamente com a renderização por glifo no navegador (evita palavras coladas)
+  return ctx.measureText(text).width * 1.07;
 };
 
 const graph = loadGraph();
