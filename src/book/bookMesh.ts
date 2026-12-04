@@ -44,8 +44,8 @@ function makeCurvedPageGeo(side: -1 | 1): THREE.BufferGeometry {
     const u = (lx + BOOK_PAGE_W / 2) / BOOK_PAGE_W; // 0 .. 1 da esq para dir
     const distFromSpine = side === 1 ? u : 1 - u; // 0 na lombada, 1 na borda externa
     const x = side === 1 ? u * BOOK_PAGE_W : -(1 - u) * BOOK_PAGE_W;
-    // Curvatura natural de livro aberto: afunda na lombada, sobe suavemente e desce na borda
-    const arch = Math.sin(distFromSpine * Math.PI) * 0.085 - Math.exp(-distFromSpine * 8.0) * 0.045;
+    // Curvatura natural de livro aberto: zero na lombada (nunca afunda na pilha), arco suave no centro
+    const arch = Math.sin(distFromSpine * Math.PI) * 0.088;
     pos.setXYZ(i, x, arch, pos.getZ(i));
   }
   geo.computeVertexNormals();
@@ -318,15 +318,21 @@ export class BookMesh {
   private applyClosedState(): void {
     const t = this.coverOpenT;
     const hRight = this.rightStack.scale.y + 0.04;
-    this.coverPivot.position.set(0, hRight + 0.035, 0);
-    // Quando t=0 (fechado), capa fica sobre o lado direito (ângulo 0), livro centralizado deslocado para a esquerda
+    this.coverPivot.position.set(0, hRight + 0.115, 0);
     this.coverPivot.rotation.z = t * Math.PI;
     this.coverPivot.visible = t < 0.99;
-    // Desloca o livro para o centro quando fechado (já que a capa está em x > 0)
     this.root.position.x = -(1 - t) * (BOOK_PAGE_W * 0.48);
     this.leftStack.visible = t > 0.05;
     this.leftPageMesh.visible = t > 0.05;
     this.leftOverlayMesh.visible = t > 0.05;
+    this.rightPageMesh.visible = t > 0.04;
+    this.rightOverlayMesh.visible = t > 0.04;
+    // Esconde contracapa esquerda quando o livro está fechado
+    const backBoard = this.root.children[0];
+    if (backBoard) {
+      backBoard.scale.x = 0.5 + 0.5 * t;
+      backBoard.position.x = (1 - t) * (BOOK_PAGE_W * 0.52);
+    }
   }
 
   public updateStacks(progress: number): void {

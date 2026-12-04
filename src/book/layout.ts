@@ -6,11 +6,11 @@ export const PAGE_W = 600;
 export const PAGE_H = 900;
 export const MARGIN_INNER = 72;
 export const MARGIN_OUTER = 54;
-export const MARGIN_TOP = 70;
-export const MARGIN_BOTTOM = 104;
+export const MARGIN_TOP = 56;
+export const MARGIN_BOTTOM = 88;
 export const TEXT_W = PAGE_W - MARGIN_INNER - MARGIN_OUTER;
-export const BODY_SIZE = 18;
-export const LINE_H = 27;
+export const BODY_SIZE = 16;
+export const LINE_H = 22.8;
 export const FOLIO_Y = PAGE_H - 54;
 
 export type FontKey = 'body' | 'bold' | 'italic' | 'num' | 'type' | 'folio' | 'title' | 'subtitle' | 'small';
@@ -322,10 +322,10 @@ export function buildBook(graph: BookGraph, opts: LayoutOptions): Book {
         page.items.push({ k: 'ill', id: ill.id, x: left(), y, w: TEXT_W, h });
         y += h + 18;
       } else if (ill.placement === 'vignette') {
-        const h = 190;
-        const w = 300;
+        const h = 150;
+        const w = 250;
         page.items.push({ k: 'ill', id: ill.id, x: left() + (TEXT_W - w) / 2, y, w, h });
-        y += h + 14;
+        y += h + 10;
       } else {
         deferredIll = { id: ill.id, h: 330 };
       }
@@ -350,9 +350,10 @@ export function buildBook(graph: BookGraph, opts: LayoutOptions): Book {
       const avail = width - indent;
       let extra = 0;
       if (justify && !line.last && gaps > 0) extra = (avail - natural) / gaps;
-      extra = Math.max(-space * 0.35, Math.min(extra, space * 2.2));
+      extra = Math.max(0, Math.min(extra, space * 2.2));
       let x = x0 + indent;
-      for (let i = 0; i < line.atoms.length; i++) {
+      let i = 0;
+      while (i < line.atoms.length) {
         const a = line.atoms[i]!;
         const prev = line.atoms[i - 1] as (Atom & { glue?: boolean }) | undefined;
         if (i > 0 && !(prev!.joinNext || prev!.glue || a.nobreakBefore)) x += space + (justify && !line.last ? extra : 0);
@@ -360,15 +361,35 @@ export function buildBook(graph: BookGraph, opts: LayoutOptions): Book {
           const it: Extract<DrawItem, { k: 'ref' }> = { k: 'ref', x, y, target: a.ref, size };
           page.items.push(it);
           pending.push({ page, item: it });
+          x += a.w;
+          i++;
         } else {
-          const isLastAtom = i === line.atoms.length - 1;
-          const txt = a.text + (isLastAtom && line.hyphen ? '-' : '');
-          const alt = a.alt ? a.alt + (isLastAtom && line.hyphen ? '-' : '') : undefined;
+          // Agrupa sílabas/átomos colados da mesma fonte numa única palavra (evita gaps entre sílabas!)
+          let txt = a.text;
+          let alt = a.alt;
+          let groupW = a.w;
+          let j = i;
+          while (j + 1 < line.atoms.length) {
+            const curA = line.atoms[j] as Atom & { glue?: boolean };
+            const nxtA = line.atoms[j + 1]!;
+            if (!nxtA.ref && nxtA.font === a.font && (curA.joinNext || curA.glue || nxtA.nobreakBefore)) {
+              txt += nxtA.text;
+              if (alt || nxtA.alt) alt = (alt ?? txt.slice(0, txt.length - nxtA.text.length)) + (nxtA.alt ?? nxtA.text);
+              groupW += nxtA.w;
+              j++;
+            } else break;
+          }
+          const isLastAtom = j === line.atoms.length - 1;
+          if (isLastAtom && line.hyphen) {
+            txt += '-';
+            if (alt) alt += '-';
+          }
           const it: DrawItem = { k: 'text', x, y, text: txt, font: a.font, size };
           if (alt) it.alt = alt;
           page.items.push(it);
+          x += groupW;
+          i = j + 1;
         }
-        x += a.w;
       }
     };
 

@@ -65,9 +65,9 @@ async function processOne(filePath: string): Promise<void> {
     const total = Math.max(graphiteInk, blueInk);
 
     px[i] = Math.round(Math.min(1, graphiteInk) * 255);
-    px[i + 1] = Math.round(Math.min(1, blueInk) * 255);
+    px[i + 1] = Math.round(Math.min(1, blueInk * 1.45) * 255);
     px[i + 2] = Math.round(lum * 255);
-    px[i + 3] = Math.round(Math.min(1, total) * 255);
+    px[i + 3] = 255;
   }
 
   ctx.putImageData(data, 0, 0);

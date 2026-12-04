@@ -302,13 +302,13 @@ void main() {
   float alphaK = (1.0 - exp(-dK * 2.15)) * 0.92;
   float alphaB = (1.0 - exp(-dB * 2.05)) * 0.88;
 
-  // Preto quente de offset antigo (#1E1B18) e azul caneta Bic desbotado (#1C3D86)
+  // Preto quente de offset antigo (#1E1B18) e azul caneta Bic (#1A47A6)
   vec3 colK = vec3(0.118, 0.106, 0.094);
-  vec3 colB = vec3(0.110, 0.239, 0.525);
+  vec3 colB = vec3(0.102, 0.278, 0.651);
 
   // Multiplicação orgânica sobre o papel (a textura do papel transparece levemente na tinta!)
   vec3 res = mix(paper, paper * mix(vec3(1.0), colK * 1.15, 0.92), alphaK);
-  res = mix(res, res * mix(vec3(1.0), colB * 1.35, 0.90), alphaB);
+  res = mix(res, mix(colB, paper * colB * 1.3, 0.35), alphaB * 0.92);
 
   fragColor = vec4(res, 1.0);
 }

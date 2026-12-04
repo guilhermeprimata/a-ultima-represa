@@ -463,7 +463,7 @@ export class PagePrinter {
     // Título em tipografia de impressão antiga
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(30, 27, 24, 0.90)';
-    ctx.font = '700 108px "Barlow Condensed"';
+    ctx.font = '700 84px "Barlow Condensed"';
     ctx.fillText('A ÚLTIMA REPRESA', 460, 148);
 
     ctx.fillStyle = 'rgba(28, 61, 134, 0.85)';

@@ -660,7 +660,7 @@ async function runInkDebug(app: HTMLElement, book: Book): Promise<void> {
   zoom.height = 500;
   const zc = zoom.getContext('2d')!;
   zc.imageSmoothingEnabled = false;
-  zc.drawImage(src, 110, 260, 120, 120, 0, 0, 500, 500);
+  zc.drawImage(src, 140, 800, 150, 150, 0, 0, 500, 500);
 
   const info = document.createElement('p');
   info.textContent = `Bake da página (1200×1800, 8 iterações capilares GPU): ${dt} ms`;
