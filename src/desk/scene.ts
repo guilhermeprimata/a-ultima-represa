@@ -58,6 +58,16 @@ export class DeskScene {
   private targetParallax = new THREE.Vector2(0, 0);
   private currentParallax = new THREE.Vector2(0, 0);
 
+  // Zoom & Pan suaves sobre o livro aberto
+  private targetZoom = 1.0;
+  private currentZoom = 1.0;
+  private targetPan = new THREE.Vector2(0, 0);
+  private currentPan = new THREE.Vector2(0, 0);
+  private dragging = false;
+  private dragStart = new THREE.Vector2();
+  private panStart = new THREE.Vector2();
+  public onZoomChange: ((zoom: number) => void) | null = null;
+
   constructor(container: HTMLElement, onDiceImpact?: (intensity: number) => void) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -115,8 +125,78 @@ export class DeskScene {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       this.targetParallax.set(nx * 0.06, ny * 0.04);
+      if (this.dragging) {
+        const dx = (e.clientX - this.dragStart.x) / window.innerWidth;
+        const dy = (e.clientY - this.dragStart.y) / window.innerHeight;
+        this.targetPan.set(this.panStart.x - dx * 4.2, this.panStart.y - dy * 3.2);
+        this.clampPan();
+      }
     });
+
+    // Zoom suave pela rodinha do mouse (focado na direção do cursor)
+    this.renderer.domElement.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.22 : -0.22;
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        this.adjustZoom(delta, nx * 0.9, ny * 0.65);
+      },
+      { passive: false },
+    );
+
+    // Arrastar com botão direito ou do meio para mover a câmera enquanto com zoom
+    this.renderer.domElement.addEventListener('contextmenu', (e) => {
+      if (this.targetZoom > 1.02) e.preventDefault();
+    });
+    this.renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || e.button === 2) {
+        this.dragging = true;
+        this.dragStart.set(e.clientX, e.clientY);
+        this.panStart.copy(this.targetPan);
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      this.dragging = false;
+    });
+
     this.resize(container);
+  }
+
+  public adjustZoom(delta: number, biasX = 0, biasZ = 0): void {
+    const prev = this.targetZoom;
+    this.targetZoom = Math.max(1.0, Math.min(2.3, this.targetZoom + delta));
+    if (this.targetZoom > prev && biasX !== 0) {
+      this.targetPan.x += biasX * 0.35;
+      this.targetPan.y += biasZ * 0.35;
+    }
+    if (this.targetZoom <= 1.01) {
+      this.targetZoom = 1.0;
+      this.targetPan.set(0, 0);
+    }
+    this.clampPan();
+    this.onZoomChange?.(this.targetZoom);
+  }
+
+  public resetZoom(): void {
+    this.targetZoom = 1.0;
+    this.targetPan.set(0, 0);
+    this.onZoomChange?.(1.0);
+  }
+
+  public focusPage(side: 'left' | 'right'): void {
+    this.targetZoom = 1.68;
+    this.targetPan.set(side === 'left' ? -1.02 : 1.02, 0.52);
+    this.clampPan();
+    this.onZoomChange?.(this.targetZoom);
+  }
+
+  private clampPan(): void {
+    const maxPanX = (this.targetZoom - 1) * 1.9;
+    const maxPanZ = (this.targetZoom - 1) * 1.55;
+    this.targetPan.x = Math.max(-maxPanX, Math.min(maxPanX, this.targetPan.x));
+    this.targetPan.y = Math.max(-maxPanZ * 0.65, Math.min(maxPanZ, this.targetPan.y));
   }
 
   public resize(container: HTMLElement): void {
@@ -131,13 +211,21 @@ export class DeskScene {
   }
 
   public update(dt: number, totalSpreads: number): void {
+    const lerpK = Math.min(1, dt * 7);
     this.currentParallax.lerp(this.targetParallax, Math.min(1, dt * 4));
+    this.currentZoom += (this.targetZoom - this.currentZoom) * lerpK;
+    this.currentPan.lerp(this.targetPan, lerpK);
+
+    const invZ = 1 / this.currentZoom;
+    const lookX = this.currentPan.x;
+    const lookZ = -0.28 + this.currentPan.y;
+
     this.camera.position.set(
-      this.baseCamPos.x + this.currentParallax.x,
-      this.baseCamPos.y,
-      this.baseCamPos.z + this.currentParallax.y,
+      lookX + this.currentParallax.x * invZ,
+      this.baseCamPos.y * invZ,
+      lookZ + (this.baseCamPos.z + 0.28) * invZ + this.currentParallax.y * invZ,
     );
-    this.camera.lookAt(0, 0, -0.28);
+    this.camera.lookAt(lookX, 0, lookZ);
 
     this.book.update(dt, totalSpreads);
     this.dice.update(dt);

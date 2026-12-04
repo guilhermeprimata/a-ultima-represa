@@ -691,3 +691,217 @@ body.pencil-cursor {
     width: 245px;
   }
 }
+
+/* ==================== ZOOM PRÁTICO (CANTO INFERIOR ESQUERDO) ==================== */
+.zoom-slip {
+  position: fixed;
+  bottom: 14px;
+  left: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(240, 229, 198, 0.88);
+  border: 1px solid #bba67b;
+  padding: 2px 8px;
+  box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4);
+  transform: rotate(-0.6deg);
+}
+
+.z-btn {
+  background: none;
+  border: none;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  font-weight: 700;
+  color: #26201a;
+  cursor: pointer;
+  padding: 0 5px;
+  line-height: 24px;
+}
+
+.z-btn:hover {
+  color: #1c3d86;
+}
+
+.z-pct {
+  font-family: 'Kalam', cursive;
+  font-size: 14px;
+  min-width: 44px;
+  text-align: center;
+  color: #4a3f32;
+}
+
+.z-sep {
+  width: 1px;
+  height: 15px;
+  border-left: 1px dashed #a89370;
+  margin: 0 3px;
+}
+
+.z-side {
+  font-size: 18px;
+  font-weight: 400;
+  color: #4a3f32;
+}
+
+/* ==================== BARRA DISCRETA DE CONQUISTAS (CANTO INFERIOR DIREITO) ==================== */
+.ach-bar {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(238, 227, 196, 0.82);
+  border: 1px solid rgba(182, 160, 118, 0.85);
+  padding: 3px 12px;
+  box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.38);
+  transform: rotate(0.5deg);
+  cursor: pointer;
+  font-family: 'Caveat', cursive;
+  color: #2c251e;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+  opacity: 0.88;
+}
+
+.ach-bar:hover {
+  opacity: 1;
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.ach-label {
+  font-size: 17px;
+  color: #5b4d3e;
+}
+
+.ach-label b {
+  font-family: 'Kalam', cursive;
+  font-size: 14px;
+  color: #1c3d86;
+}
+
+.ach-seals {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ach-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid rgba(28, 61, 134, 0.5);
+  border-radius: 50%;
+  font-size: 13px;
+  color: #1c3d86;
+  background: rgba(255, 252, 244, 0.55);
+}
+
+.ach-empty {
+  font-size: 15px;
+  color: #8c7c68;
+}
+
+.ach-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ach-modal.hidden {
+  display: none;
+}
+
+.ach-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 8, 5, 0.58);
+}
+
+.ach-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(540px, 92vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: #f2e8ce;
+  border: 1px solid #bba47a;
+  padding: 16px 22px 20px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65);
+}
+
+.ach-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px;
+  border-bottom: 1px dashed #b29c73;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+.ach-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #5b4d3e;
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.ach-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 6px 8px;
+  border: 1px dashed rgba(150, 130, 96, 0.45);
+  background: rgba(255, 250, 238, 0.4);
+}
+
+.ach-item.locked {
+  opacity: 0.52;
+}
+
+.ach-icon {
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #1c3d86;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #1c3d86;
+  margin-top: 2px;
+}
+
+.ach-item.locked .ach-icon {
+  border-color: #827363;
+  color: #827363;
+}
+
+.ach-title {
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  font-weight: 700;
+  color: #231e19;
+}
+
+.ach-desc {
+  font-size: 17px;
+  line-height: 19px;
+  color: #5a4d3e;
+}

@@ -23,9 +23,11 @@ import {
 } from './engine/rules';
 import { PagePrinter, type Quality } from './print/pagePrinter';
 import { DeskScene } from './desk/scene';
-import { SoundEngine } from './audio/sound';
+import { SoundEngine, type DroneMood } from './audio/sound';
 import { NotebookView } from './notebook/notebookView';
 import { MenuView, openCharacterSheet } from './ui/menuView';
+import { AchievementStore } from './engine/achievements';
+import { DeskBottomBar } from './ui/achievementsBar';
 
 const SAVE_KEY = 'a_ultima_represa_save_v1';
 
@@ -47,8 +49,25 @@ async function bootstrap() {
 
   let state: GameState = loadSave() ?? newState();
   const sound = new SoundEngine();
+  const achievements = new AchievementStore();
   const printer = new PagePrinter({ quality: 'alta', cleanPaper: false, gender: state.gender });
   const desk = new DeskScene(app, (intensity) => sound.playDiceHit(intensity));
+
+  const bottomBar = new DeskBottomBar(achievements, {
+    onZoomStep: (delta) => desk.adjustZoom(delta),
+    onZoomReset: () => desk.resetZoom(),
+    onFocusSide: (side) => desk.focusPage(side),
+  });
+  desk.onZoomChange = (z) => bottomBar.setZoomPercent(z);
+
+  // Inicia o drone procedural na primeira interação do usuário
+  const unlockAudio = () => {
+    sound.startDrone();
+    window.removeEventListener('pointerdown', unlockAudio);
+    window.removeEventListener('keydown', unlockAudio);
+  };
+  window.addEventListener('pointerdown', unlockAudio);
+  window.addEventListener('keydown', unlockAudio);
 
   // Marca de dedo na página (se o jogador usou "Dedo na página")
   let fingerMarkedPage = -1;
@@ -104,7 +123,11 @@ async function bootstrap() {
       menu.showToast(`Modo ${state.mode === 'assistido' ? 'Assistido' : 'Purista'}`);
     },
     onToggleSound: () => {
-      sound.enabled = !sound.enabled;
+      sound.setSoundEnabled(!sound.enabled);
+      refreshMenu();
+    },
+    onToggleDrone: () => {
+      sound.setDroneEnabled(!sound.droneEnabled);
       refreshMenu();
     },
     onSetQuality: (q: Quality) => {
@@ -156,11 +179,31 @@ async function bootstrap() {
     menu.renderPanel({
       mode: state.mode,
       sound: sound.enabled,
+      drone: sound.droneEnabled,
       quality: printer.opts.quality,
       cleanPaper: printer.opts.cleanPaper,
       canFinger: !state.fingerUsed && state.history.length >= 2,
       pageLabel: desk.book.closed ? 'capa' : (p?.label ?? ''),
     });
+  }
+
+  function checkAchievements(): void {
+    const newly = achievements.evaluate(state);
+    if (newly.length > 0) {
+      bottomBar.renderAchievements();
+      sound.playAchievementChime();
+      const first = newly[0]!;
+      menu.showToast(`Conquista: ${first.symbol} ${first.title}`, 3400);
+    }
+  }
+
+  function moodForNode(node: BookNode): DroneMood {
+    if (node.ending !== undefined) return 'ending';
+    if (node.actions.some((a) => a.kind === 'combat')) return 'tension';
+    if (node.id.startsWith('lm_') || node.id.startsWith('su_') || node.id.startsWith('ga_')) return 'subterranean';
+    if (node.id.startsWith('sup_') || node.id.startsWith('rs_') || node.id.startsWith('ce_') || node.id.startsWith('torre_'))
+      return 'surface';
+    return 'calm';
   }
 
   function handleEvents(ev: StateEvent[]): void {
@@ -266,9 +309,11 @@ async function bootstrap() {
 
       if (targetNodeId && graph.nodes[targetNodeId]) {
         const node = graph.nodes[targetNodeId]!;
+        sound.setDroneMood(moodForNode(node));
         if (!node.frontMatter && state.entered !== node.id) {
           const { events, redirect } = enterNode(state, node);
           handleEvents(events);
+          checkAchievements();
           if (redirect && graph.nodes[redirect]) {
             menu.showToast('Seu VIGOR chegou ao fim...');
             const rp = book.nodePage[redirect];
@@ -459,6 +504,7 @@ async function bootstrap() {
     fingerMarkedPage = currentSpread * 2 + 1;
     printer.clearCache();
     saveGame();
+    checkAchievements();
     menu.showToast('Dedo na página usado. Uma marca de grafite ficou para sempre.');
     const p = book.nodePage[prevNode];
     if (p !== undefined) void flipToPage(p, prevNode);
@@ -591,6 +637,12 @@ async function bootstrap() {
       void handleManualDiceRoll();
     } else if (e.key === 'c' || e.key === 'C') {
       notebook.toggleExpanded();
+    } else if (e.key === '+' || e.key === '=') {
+      desk.adjustZoom(0.25);
+    } else if (e.key === '-' || e.key === '_') {
+      desk.adjustZoom(-0.25);
+    } else if (e.key === '0') {
+      desk.resetZoom();
     } else if (e.key === 'ArrowRight' && !desk.book.closed && currentSpread < totalSpreads - 1) {
       void flipToPage((currentSpread + 1) * 2, null);
     } else if (e.key === 'ArrowLeft' && !desk.book.closed && currentSpread > 0) {

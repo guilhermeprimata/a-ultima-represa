@@ -5,6 +5,7 @@ export interface MenuCallbacks {
   onNewGame: () => void;
   onToggleMode: () => void;
   onToggleSound: () => void;
+  onToggleDrone: () => void;
   onSetQuality: (q: Quality) => void;
   onToggleCleanPaper: () => void;
   onFingerBack: () => void;
@@ -97,6 +98,7 @@ export class MenuView {
   public renderPanel(info: {
     mode: PlayMode;
     sound: boolean;
+    drone: boolean;
     quality: Quality;
     cleanPaper: boolean;
     canFinger: boolean;
@@ -115,6 +117,7 @@ export class MenuView {
       <hr/>
       <button class="menu-item" data-act="mode">Modo: <b>${info.mode === 'assistido' ? 'Assistido' : 'Purista'}</b></button>
       <button class="menu-item" data-act="sound">Som: <b>${info.sound ? 'Ligado' : 'Mudo'}</b></button>
+      <button class="menu-item" data-act="drone">Drone ambiente: <b>${info.drone ? 'Ligado' : 'Mudo'}</b></button>
       <button class="menu-item" data-act="clean">Papel limpo: <b>${info.cleanPaper ? 'Sim' : 'Não'}</b></button>
       <div class="menu-qual">
         Qualidade:
@@ -122,7 +125,7 @@ export class MenuView {
           .map((q) => `<button class="q-btn ${info.quality === q ? 'active' : ''}" data-q="${q}">${q}</button>`)
           .join('')}
       </div>
-      <div class="menu-keys">Atalhos: 1–4 opções · D dados · C caderno · ←/→ folhear</div>
+      <div class="menu-keys">Atalhos: 1–4 opções · D dados · C caderno · +/−/0 zoom · ←/→ folhear</div>
     `;
 
     this.panel.querySelector('[data-act="continue"]')?.addEventListener('click', () => this.toggle(false));
@@ -148,6 +151,7 @@ export class MenuView {
     });
     this.panel.querySelector('[data-act="mode"]')?.addEventListener('click', () => this.cb.onToggleMode());
     this.panel.querySelector('[data-act="sound"]')?.addEventListener('click', () => this.cb.onToggleSound());
+    this.panel.querySelector('[data-act="drone"]')?.addEventListener('click', () => this.cb.onToggleDrone());
     this.panel.querySelector('[data-act="clean"]')?.addEventListener('click', () => this.cb.onToggleCleanPaper());
     this.panel.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => {
       b.addEventListener('click', () => this.cb.onSetQuality(b.dataset['q'] as Quality));
