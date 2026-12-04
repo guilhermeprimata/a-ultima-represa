@@ -208,7 +208,10 @@ export function parseNodes(src: string, file: string): BookNode[] {
           cur.title = rest;
           break;
         case '@style':
-          cur.style = rest === 'typewriter' ? 'typewriter' : 'normal';
+          cur.style = rest === 'typewriter' ? 'typewriter' : rest === 'title' ? 'title' : 'normal';
+          break;
+        case '@frontmatter':
+          cur.frontMatter = true;
           break;
         case '@illustration': {
           const [id, pl] = rest.split(/\s+/);

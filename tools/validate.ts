@@ -15,7 +15,7 @@ for (const id of g.order) {
     if (!g.nodes[t]) errors.push(`${n.file}: nó "${id}" aponta para "${t}" que não existe`);
     incoming[t] = (incoming[t] ?? 0) + 1;
   }
-  const terminal = n.death || n.ending !== undefined;
+  const terminal = n.death || n.ending !== undefined || n.frontMatter;
   if (!terminal && ts.length === 0) errors.push(`${n.file}: nó "${id}" não tem saída e não é morte/final`);
   if (terminal && ts.length > 0 && n.death) warns.push(`nó de morte "${id}" tem saídas`);
   if (n.act < 1 && !n.frontMatter) warns.push(`${n.file}: nó "${id}" sem @act`);
@@ -32,8 +32,10 @@ while (stack.length) {
   seen.add(id);
   stack.push(...targetsOf(g.nodes[id]!));
 }
+const GLOBAL_SPECIAL = new Set(['morte_generica', 'morte_sede', 'morte_contaminacao']);
 const allowOrphans = process.argv.includes('--allow-orphans');
 for (const id of g.order) {
+  if (g.nodes[id]!.frontMatter || GLOBAL_SPECIAL.has(id)) continue;
   if (!seen.has(id)) (allowOrphans ? warns : errors).push(`nó "${id}" (${g.nodes[id]!.file}) inalcançável a partir de "${START}"`);
 }
 

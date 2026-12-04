@@ -1,0 +1,670 @@
+import './styles.css';
+import * as THREE from 'three';
+import type { Action, BookGraph, BookNode } from './content/types';
+import { PAGE_H, PAGE_W, type Book, type Hit, type PageLayout } from './book/layout';
+import { deserialize, newState, serialize, type GameState } from './engine/state';
+import {
+  applyAttributes,
+  applyEffect,
+  applyEffects,
+  combatLuck,
+  combatRound,
+  conditionMet,
+  eatRation,
+  enterNode,
+  flee,
+  newCombat,
+  shoot,
+  testLuck,
+  testSkill,
+  useRemedy,
+  type CombatState,
+  type StateEvent,
+} from './engine/rules';
+import { PagePrinter, type Quality } from './print/pagePrinter';
+import { DeskScene } from './desk/scene';
+import { SoundEngine } from './audio/sound';
+import { NotebookView } from './notebook/notebookView';
+import { MenuView, openCharacterSheet } from './ui/menuView';
+
+const SAVE_KEY = 'a_ultima_represa_save_v1';
+
+async function bootstrap() {
+  const app = document.getElementById('app')!;
+  const params = new URLSearchParams(window.location.search);
+
+  await document.fonts.ready;
+
+  const [graphRes, bookRes] = await Promise.all([fetch('/book.graph.json'), fetch('/book.pages.json')]);
+  const graph = (await graphRes.json()) as BookGraph;
+  const book = (await bookRes.json()) as Book;
+
+  // Modo debug de papel/tinta (GDD / Prompts 3 e 4)
+  if (params.get('debug') === 'ink') {
+    await runInkDebug(app, book);
+    return;
+  }
+
+  let state: GameState = loadSave() ?? newState();
+  const sound = new SoundEngine();
+  const printer = new PagePrinter({ quality: 'alta', cleanPaper: false, gender: state.gender });
+  const desk = new DeskScene(app, (intensity) => sound.playDiceHit(intensity));
+
+  // Marca de dedo na página (se o jogador usou "Dedo na página")
+  let fingerMarkedPage = -1;
+
+  // Estado de teste / combate pendente no nó atual
+  let activeCombat: {
+    action: Extract<Action, { kind: 'combat' }>;
+    state: CombatState;
+  } | null = null;
+  let resolvedTestTarget: string | null = null;
+
+  const totalSpreads = Math.ceil(book.pages.length / 2);
+  let currentSpread = Math.floor((book.nodePage[state.node] ?? book.firstAdventure) / 2);
+
+  const notebook = new NotebookView(() => state, {
+    onStateChange: () => {
+      printer.setOptions({ gender: state.gender });
+      saveGame();
+      void refreshCurrentSpread();
+    },
+    onEatRation: () => {
+      const ev: StateEvent[] = [];
+      if (eatRation(state, ev)) {
+        handleEvents(ev);
+        sound.playPencil();
+        menu.showToast('Comeu 1 ração (+3 VIGOR)');
+      }
+    },
+    onUseRemedy: () => {
+      const ev: StateEvent[] = [];
+      if (useRemedy(state, ev)) {
+        handleEvents(ev);
+        sound.playPencil();
+        menu.showToast('Usou 1 remédio (+4 VIGOR)');
+      }
+    },
+    onCombatRound: () => void runCombatRound(),
+    onCombatLuck: () => void runCombatLuck(),
+    onCombatShoot: () => void runCombatShoot(),
+    onCombatFlee: () => runCombatFlee(),
+    onSoundClick: () => sound.playPenClick(),
+  });
+  notebook.setItemsCatalog(graph.items);
+
+  const menu = new MenuView({
+    onNewGame: () => startNewGameFlow(),
+    onToggleMode: () => {
+      state.mode = state.mode === 'assistido' ? 'purista' : 'assistido';
+      saveGame();
+      updateDisabledOverlays();
+      refreshMenu();
+      notebook.render();
+      menu.showToast(`Modo ${state.mode === 'assistido' ? 'Assistido' : 'Purista'}`);
+    },
+    onToggleSound: () => {
+      sound.enabled = !sound.enabled;
+      refreshMenu();
+    },
+    onSetQuality: (q: Quality) => {
+      printer.setOptions({ quality: q });
+      refreshMenu();
+      void refreshCurrentSpread();
+    },
+    onToggleCleanPaper: () => {
+      printer.setOptions({ cleanPaper: !printer.opts.cleanPaper });
+      refreshMenu();
+      void refreshCurrentSpread();
+    },
+    onFingerBack: () => useFingerBack(),
+    onGoToFront: (nodeId: string) => {
+      const p = book.nodePage[nodeId];
+      if (p !== undefined) void flipToPage(p, null);
+    },
+    onCloseBook: () => {
+      desk.book.closeCover();
+      menu.setCoverVisible(true);
+    },
+    onRollDice: () => void handleManualDiceRoll(),
+    onToggleDiceCount: () => {
+      const next: 1 | 2 = desk.dice.getCount() === 2 ? 1 : 2;
+      desk.dice.setCount(next);
+      menu.setDiceReadout('', next);
+    },
+  });
+
+  function saveGame(): void {
+    try {
+      localStorage.setItem(SAVE_KEY, serialize(state));
+    } catch {
+      /* ignore quota */
+    }
+  }
+
+  function loadSave(): GameState | null {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? deserialize(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function refreshMenu(): void {
+    const p = book.pages[currentSpread * 2];
+    menu.renderPanel({
+      mode: state.mode,
+      sound: sound.enabled,
+      quality: printer.opts.quality,
+      cleanPaper: printer.opts.cleanPaper,
+      canFinger: !state.fingerUsed && state.history.length >= 2,
+      pageLabel: desk.book.closed ? 'capa' : (p?.label ?? ''),
+    });
+  }
+
+  function handleEvents(ev: StateEvent[]): void {
+    for (const e of ev) {
+      if (e.kind === 'stat') notebook.recordStatChange(e.stat, e.from);
+    }
+    notebook.render();
+    saveGame();
+  }
+
+  const texProvider = {
+    getPageTexture: async (pageIndex: number, lowRes = false): Promise<THREE.Texture> => {
+      const clamped = Math.max(0, Math.min(book.pages.length - 1, pageIndex));
+      const page = book.pages[clamped]!;
+      // Verso da folha física: página par (índice ímpar) tem verso no índice seguinte; ímpar no anterior
+      const backIdx = clamped % 2 === 1 ? clamped + 1 : clamped - 1;
+      const backPage = book.pages[backIdx] ?? null;
+      return printer.printPage(page, backPage, {
+        fingerMark: clamped === fingerMarkedPage,
+        lowRes,
+      });
+    },
+  };
+
+  async function refreshCurrentSpread(): Promise<void> {
+    const leftIdx = currentSpread * 2;
+    const rightIdx = Math.min(book.pages.length - 1, leftIdx + 1);
+    const [lt, rt] = await Promise.all([
+      texProvider.getPageTexture(leftIdx),
+      texProvider.getPageTexture(rightIdx),
+    ]);
+    desk.book.setSpreadTextures(
+      lt,
+      rt,
+      book.pages[leftIdx] ?? null,
+      book.pages[rightIdx] ?? null,
+      currentSpread / Math.max(1, totalSpreads),
+    );
+    updateDisabledOverlays();
+    updateSrMirror();
+    refreshMenu();
+  }
+
+  function updateSrMirror(): void {
+    const lp = book.pages[currentSpread * 2];
+    const rp = book.pages[currentSpread * 2 + 1];
+    const txt = [lp, rp]
+      .filter(Boolean)
+      .map((p) => p!.items.map((i) => (i.k === 'text' ? i.text : '')).join(' '))
+      .join('\n');
+    menu.setSrText(txt);
+  }
+
+  function isHitDisabled(page: PageLayout, hit: Hit): boolean {
+    if (state.mode === 'purista') return false;
+    const node = page.nodeId ? graph.nodes[page.nodeId] : null;
+    if (!node) return false;
+    const action = node.actions[hit.actionIndex];
+    if (!action) return false;
+    if (action.kind === 'choice') {
+      return !conditionMet(state, action.requires);
+    }
+    if (action.kind === 'combat') {
+      if (hit.part === 'main') return activeCombat !== null && !activeCombat.state.won;
+      return false;
+    }
+    if (action.kind === 'test' || action.kind === 'roll') {
+      if (resolvedTestTarget) return hit.target !== resolvedTestTarget;
+      return false;
+    }
+    return false;
+  }
+
+  function updateDisabledOverlays(): void {
+    const lp = book.pages[currentSpread * 2];
+    const rp = book.pages[currentSpread * 2 + 1];
+    const dL: number[] = [];
+    const dR: number[] = [];
+    lp?.hits.forEach((h, i) => {
+      if (isHitDisabled(lp, h)) dL.push(i);
+    });
+    rp?.hits.forEach((h, i) => {
+      if (isHitDisabled(rp, h)) dR.push(i);
+    });
+    desk.book.setDisabledHits(dL, dR);
+  }
+
+  async function flipToPage(targetPageIndex: number, targetNodeId: string | null): Promise<void> {
+    if (desk.book.flipping) return;
+    const destSpread = Math.floor(Math.max(0, Math.min(book.pages.length - 1, targetPageIndex)) / 2);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const diff = Math.abs(destSpread - currentSpread);
+
+    activeCombat = null;
+    resolvedTestTarget = null;
+    notebook.setCombat(null);
+
+    const onArrive = async () => {
+      currentSpread = destSpread;
+      await refreshCurrentSpread();
+      const side: 'left' | 'right' = targetPageIndex % 2 === 0 ? 'left' : 'right';
+      desk.book.triggerArrivalTap(side);
+
+      if (targetNodeId && graph.nodes[targetNodeId]) {
+        const node = graph.nodes[targetNodeId]!;
+        if (!node.frontMatter && state.entered !== node.id) {
+          const { events, redirect } = enterNode(state, node);
+          handleEvents(events);
+          if (redirect && graph.nodes[redirect]) {
+            menu.showToast('Seu VIGOR chegou ao fim...');
+            const rp = book.nodePage[redirect];
+            if (rp !== undefined) {
+              window.setTimeout(() => void flipToPage(rp, redirect), 900);
+            }
+            return;
+          }
+          // Se o nó tem combate, prepara no caderno
+          const comb = node.actions.find((a) => a.kind === 'combat');
+          if (comb && comb.kind === 'combat' && state.mode === 'assistido') {
+            activeCombat = { action: comb, state: newCombat(comb.enemy, comb.per, comb.vig, comb.dmg) };
+            notebook.setCombat({
+              state: activeCombat.state,
+              canFlee: Boolean(comb.flee),
+              fleeCost: comb.fleeCost ?? 2,
+            });
+          }
+        }
+        updateDisabledOverlays();
+      }
+      saveGame();
+    };
+
+    if (destSpread === currentSpread) {
+      await onArrive();
+      return;
+    }
+
+    await desk.book.flipToSpread(currentSpread, destSpread, totalSpreads, book.pages.length - 1, texProvider, {
+      reducedMotion: reduced,
+      onPageTick: () => sound.playPageFlip(diff > 6),
+      onArrive: () => void onArrive(),
+    });
+  }
+
+  async function executeHit(side: 'left' | 'right', hitIdx: number): Promise<void> {
+    if (desk.book.flipping || desk.book.closed) return;
+    const page = book.pages[currentSpread * 2 + (side === 'right' ? 1 : 0)];
+    if (!page) return;
+    const hit = page.hits[hitIdx];
+    if (!hit || isHitDisabled(page, hit)) return;
+
+    const node = page.nodeId ? graph.nodes[page.nodeId] : null;
+    const action = node?.actions[hit.actionIndex];
+
+    // Se é teste ou rolagem e ainda não foi rolado no modo Assistido, rola os dados primeiro!
+    if (state.mode === 'assistido' && action && (action.kind === 'test' || action.kind === 'roll') && !resolvedTestTarget) {
+      const diceCount: 1 | 2 = action.kind === 'roll' ? action.dice : 2;
+      sound.playDiceHit(0.4);
+      const vals = await desk.dice.roll(diceCount);
+      const total = vals.reduce((a, b) => a + b, 0);
+      if (action.kind === 'test') {
+        const ev: StateEvent[] = [];
+        const res =
+          action.test === 'luck' ? testLuck(state, total, action.mod, ev) : testSkill(state, total, action.mod);
+        handleEvents(ev);
+        resolvedTestTarget = res.success ? action.pass : action.fail;
+        const label = action.test === 'luck' ? 'Estrela' : 'Perícia';
+        menu.setDiceReadout(`${vals.join('+')} = ${total}`, diceCount);
+        menu.showToast(`Teste de ${label}: ${total} (alvo ≤ ${res.limit}) — ${res.success ? 'Sucesso!' : 'Falhou.'}`);
+      } else {
+        const match = action.ranges.find((r) => total >= r.min && total <= r.max) ?? action.ranges[0]!;
+        resolvedTestTarget = match.target;
+        menu.setDiceReadout(`${vals.join('+')} = ${total}`, diceCount);
+        menu.showToast(`Resultado nos dados: ${total}`);
+      }
+      updateDisabledOverlays();
+      const destPage = book.nodePage[resolvedTestTarget];
+      if (destPage !== undefined) {
+        window.setTimeout(() => void flipToPage(destPage, resolvedTestTarget), 850);
+      }
+      return;
+    }
+
+    // Se é fuga de combate
+    if (action?.kind === 'combat' && hit.part === 'flee') {
+      const ev: StateEvent[] = [];
+      flee(state, action.fleeCost ?? 2, ev);
+      handleEvents(ev);
+      activeCombat = null;
+      notebook.setCombat(null);
+    }
+
+    // Efeitos próprios da escolha
+    if (action?.kind === 'choice' && action.effects.length) {
+      const ev: StateEvent[] = [];
+      applyEffects(state, action.effects, ev);
+      handleEvents(ev);
+    }
+
+    const destPage = book.nodePage[hit.target];
+    if (destPage === undefined) {
+      menu.showToast(`Página destino (${hit.target}) não encontrada.`);
+      return;
+    }
+
+    sound.playPencil(0.22);
+    desk.book.triggerClickCircle(side, hitIdx, () => {
+      void flipToPage(destPage, hit.target);
+    });
+  }
+
+  // -------------------- Combate --------------------
+  async function runCombatRound(): Promise<void> {
+    if (!activeCombat || activeCombat.state.over || desk.dice.isRolling()) return;
+    const you = await desk.dice.roll(2);
+    const foe: [number, number] = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    menu.setDiceReadout(`Você ${you[0]}+${you[1]} | Inimigo ${foe[0]}+${foe[1]}`, 2);
+    const ev: StateEvent[] = [];
+    combatRound(state, activeCombat.state, { you: [you[0] ?? 3, you[1] ?? 3], foe }, ev);
+    handleEvents(ev);
+    notebook.render();
+    checkCombatEnd();
+  }
+
+  async function runCombatLuck(): Promise<void> {
+    if (!activeCombat || desk.dice.isRolling()) return;
+    const vals = await desk.dice.roll(2);
+    const total = (vals[0] ?? 3) + (vals[1] ?? 3);
+    const ev: StateEvent[] = [];
+    const res = combatLuck(state, activeCombat.state, total, ev);
+    if (res) {
+      menu.setDiceReadout(`Estrela: ${total}`, 2);
+      handleEvents(ev);
+      notebook.render();
+      checkCombatEnd();
+    }
+  }
+
+  async function runCombatShoot(): Promise<void> {
+    if (!activeCombat || desk.dice.isRolling()) return;
+    const vals = await desk.dice.roll(2);
+    const ev: StateEvent[] = [];
+    shoot(state, activeCombat.state, [vals[0] ?? 3, vals[1] ?? 3], ev);
+    handleEvents(ev);
+    notebook.render();
+    checkCombatEnd();
+  }
+
+  function runCombatFlee(): void {
+    if (!activeCombat || !activeCombat.action.flee) return;
+    const target = activeCombat.action.flee;
+    const ev: StateEvent[] = [];
+    flee(state, activeCombat.action.fleeCost ?? 2, ev);
+    handleEvents(ev);
+    activeCombat = null;
+    notebook.setCombat(null);
+    notebook.setExpanded(false);
+    const dest = book.nodePage[target];
+    if (dest !== undefined) void flipToPage(dest, target);
+  }
+
+  function checkCombatEnd(): void {
+    if (!activeCombat || !activeCombat.state.over) return;
+    if (activeCombat.state.won) {
+      const target = activeCombat.action.win;
+      menu.showToast(`Você venceu ${activeCombat.state.enemy}!`);
+      updateDisabledOverlays();
+      window.setTimeout(() => {
+        notebook.setExpanded(false);
+        const dest = book.nodePage[target];
+        if (dest !== undefined) void flipToPage(dest, target);
+      }, 1100);
+    } else {
+      menu.showToast('Você caiu em combate...');
+      window.setTimeout(() => {
+        notebook.setExpanded(false);
+        const dest = book.nodePage['morte_generica'];
+        if (dest !== undefined) void flipToPage(dest, 'morte_generica');
+      }, 1100);
+    }
+  }
+
+  // -------------------- Fluxos --------------------
+  async function handleManualDiceRoll(): Promise<void> {
+    if (desk.dice.isRolling()) return;
+    const vals = await desk.dice.roll();
+    const sum = vals.reduce((a, b) => a + b, 0);
+    menu.setDiceReadout(vals.length === 2 ? `${vals[0]}+${vals[1]} = ${sum}` : `${sum}`, desk.dice.getCount());
+  }
+
+  function useFingerBack(): void {
+    if (state.fingerUsed || state.history.length < 2) return;
+    state.history.pop();
+    const prevNode = state.history[state.history.length - 1]!;
+    state.fingerUsed = true;
+    fingerMarkedPage = currentSpread * 2 + 1;
+    printer.clearCache();
+    saveGame();
+    menu.showToast('Dedo na página usado. Uma marca de grafite ficou para sempre.');
+    const p = book.nodePage[prevNode];
+    if (p !== undefined) void flipToPage(p, prevNode);
+  }
+
+  function startNewGameFlow(): void {
+    openCharacterSheet(
+      (n) => desk.dice.roll(n),
+      (res) => {
+        state = newState();
+        state.name = res.name;
+        state.gender = res.gender;
+        state.started = true;
+        applyAttributes(state, { pericia: res.pericia, vigor: res.vigor, estrela: res.estrela });
+        const ev: StateEvent[] = [];
+        applyEffect(state, { type: 'item', id: res.extraItem, on: true }, ev);
+        printer.setOptions({ gender: state.gender });
+        saveGame();
+        notebook.render();
+        const startPage = book.nodePage['inicio'] ?? book.firstAdventure;
+        if (desk.book.closed) {
+          desk.book.openCover(() => {
+            menu.setCoverVisible(false);
+            void flipToPage(startPage, 'inicio');
+          });
+        } else {
+          void flipToPage(startPage, 'inicio');
+        }
+      },
+    );
+  }
+
+  // -------------------- Raycasting sobre o livro 3D e dados --------------------
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let lastHoverKey = '';
+
+  function hitTestBook(clientX: number, clientY: number): { side: 'left' | 'right'; hitIndex: number; hit: Hit } | null {
+    if (desk.book.closed || desk.book.flipping) return null;
+    const rect = desk.renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, desk.camera);
+
+    const hits = raycaster.intersectObjects([desk.book.leftPageMesh, desk.book.rightPageMesh]);
+    if (!hits.length || !hits[0]!.uv) return null;
+    const obj = hits[0]!.object;
+    const uv = hits[0]!.uv;
+    const side: 'left' | 'right' = obj === desk.book.leftPageMesh ? 'left' : 'right';
+    const px = uv.x * PAGE_W;
+    const py = (1 - uv.y) * PAGE_H;
+
+    const page = book.pages[currentSpread * 2 + (side === 'right' ? 1 : 0)];
+    if (!page) return null;
+    for (let i = 0; i < page.hits.length; i++) {
+      const h = page.hits[i]!;
+      if (px >= h.x - 8 && px <= h.x + h.w + 8 && py >= h.y - 4 && py <= h.y + h.h + 4) {
+        if (isHitDisabled(page, h)) return null;
+        return { side, hitIndex: i, hit: h };
+      }
+    }
+    return null;
+  }
+
+  desk.renderer.domElement.addEventListener('mousemove', (e) => {
+    const res = hitTestBook(e.clientX, e.clientY);
+    if (res) {
+      document.body.classList.add('pencil-cursor');
+      desk.book.setHover(res.side, res.hitIndex);
+      const k = `${res.side}:${res.hitIndex}`;
+      if (k !== lastHoverKey) {
+        lastHoverKey = k;
+        sound.playPencil(0.06);
+        // Pré-gera a página destino já durante o hover!
+        const destP = book.nodePage[res.hit.target];
+        if (destP !== undefined) void texProvider.getPageTexture(destP);
+      }
+    } else {
+      document.body.classList.remove('pencil-cursor');
+      desk.book.setHover(null, -1);
+      lastHoverKey = '';
+    }
+  });
+
+  desk.renderer.domElement.addEventListener('click', (e) => {
+    const rect = desk.renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, desk.camera);
+
+    // 1. Clique nos dados 3D
+    if (raycaster.intersectObjects(desk.dice.clickTargets).length > 0) {
+      void handleManualDiceRoll();
+      return;
+    }
+
+    // 2. Clique na capa fechada
+    if (desk.book.closed) {
+      if (raycaster.intersectObject(desk.book.coverMesh).length > 0) {
+        sound.playPageFlip(false);
+        desk.book.openCover(() => {
+          menu.setCoverVisible(false);
+          if (!state.started) {
+            startNewGameFlow();
+          } else {
+            const p = book.nodePage[state.node] ?? book.firstAdventure;
+            void flipToPage(p, state.node);
+          }
+        });
+      }
+      return;
+    }
+
+    // 3. Clique na fita marcadora (salva)
+    if (raycaster.intersectObject(desk.book.ribbonMesh).length > 0) {
+      saveGame();
+      menu.showToast('Fita marcadora posicionada (progresso salvo).');
+      return;
+    }
+
+    // 4. Clique numa opção da página
+    const res = hitTestBook(e.clientX, e.clientY);
+    if (res) void executeHit(res.side, res.hitIndex);
+  });
+
+  // Atalhos de teclado (1-4 opções, D dados, C caderno, setas folhear)
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.key === 'd' || e.key === 'D') {
+      void handleManualDiceRoll();
+    } else if (e.key === 'c' || e.key === 'C') {
+      notebook.toggleExpanded();
+    } else if (e.key === 'ArrowRight' && !desk.book.closed && currentSpread < totalSpreads - 1) {
+      void flipToPage((currentSpread + 1) * 2, null);
+    } else if (e.key === 'ArrowLeft' && !desk.book.closed && currentSpread > 0) {
+      void flipToPage((currentSpread - 1) * 2, null);
+    } else if (/^[1-4]$/.test(e.key) && !desk.book.closed) {
+      const idx = Number(e.key) - 1;
+      const lp = book.pages[currentSpread * 2];
+      const rp = book.pages[currentSpread * 2 + 1];
+      const all: { side: 'left' | 'right'; i: number }[] = [];
+      lp?.hits.forEach((_, i) => all.push({ side: 'left', i }));
+      rp?.hits.forEach((_, i) => all.push({ side: 'right', i }));
+      const pick = all[idx];
+      if (pick) void executeHit(pick.side, pick.i);
+    }
+  });
+
+  // Carrega capa e página inicial
+  const coverTex = await printer.renderCover();
+  desk.book.setCoverTexture(coverTex);
+
+  // Se ?open=1 (útil para testes e screenshots), abre direto na página 1!
+  if (params.get('open') === '1') {
+    desk.book.setClosed(false);
+    menu.setCoverVisible(false);
+    currentSpread = Math.floor((book.nodePage['inicio'] ?? book.firstAdventure) / 2);
+  } else {
+    desk.book.setClosed(true);
+    menu.setCoverVisible(true);
+  }
+
+  await refreshCurrentSpread();
+  notebook.render();
+
+  // Loop de renderização
+  let lastT = performance.now();
+  const loop = (now: number) => {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    desk.update(dt, totalSpreads);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+/** Visualizador de debug de absorção capilar de tinta (?debug=ink): 100% e zoom 600% lado a lado. */
+async function runInkDebug(app: HTMLElement, book: Book): Promise<void> {
+  app.innerHTML = `<div style="padding:20px;background:#1a1510;color:#efe4c8;height:100vh;overflow:auto;font-family:Literata">
+    <h2 style="margin:0 0 12px">Debug: Papel Procedural & Absorção Capilar de Tinta (100% e Zoom 500%)</h2>
+    <div id="dbg-row" style="display:flex;gap:20px;flex-wrap:wrap"></div>
+  </div>`;
+  const row = document.getElementById('dbg-row')!;
+  const printer = new PagePrinter({ quality: 'alta', cleanPaper: false, gender: 'a' });
+  const p1 = book.pages[book.firstAdventure]!;
+  const p2 = book.pages[book.firstAdventure + 1] ?? null;
+  const t0 = performance.now();
+  const tex = await printer.printPage(p1, p2);
+  const dt = Math.round(performance.now() - t0);
+  const src = tex.image as HTMLCanvasElement;
+
+  const full = document.createElement('canvas');
+  full.width = 450;
+  full.height = 675;
+  full.getContext('2d')!.drawImage(src, 0, 0, 450, 675);
+
+  const zoom = document.createElement('canvas');
+  zoom.width = 500;
+  zoom.height = 500;
+  const zc = zoom.getContext('2d')!;
+  zc.imageSmoothingEnabled = false;
+  zc.drawImage(src, 110, 260, 120, 120, 0, 0, 500, 500);
+
+  const info = document.createElement('p');
+  info.textContent = `Bake da página (1200×1800, 8 iterações capilares GPU): ${dt} ms`;
+  row.append(full, zoom, info);
+}
+
+void bootstrap();

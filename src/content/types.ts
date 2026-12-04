@@ -108,7 +108,7 @@ export interface BookNode {
   id: string;
   act: number;
   file: string;
-  style: 'normal' | 'typewriter';
+  style: 'normal' | 'typewriter' | 'title';
   illustration?: Illustration;
   enter: Effect[];
   endDay: boolean;
