@@ -63,7 +63,9 @@ export class DeskScene {
   private currentZoom = 1.0;
   private targetPan = new THREE.Vector2(0, 0);
   private currentPan = new THREE.Vector2(0, 0);
+  private pointerDown = false;
   private dragging = false;
+  private lastDragEndedAt = 0;
   private dragStart = new THREE.Vector2();
   private panStart = new THREE.Vector2();
   public onZoomChange: ((zoom: number) => void) | null = null;
@@ -125,11 +127,20 @@ export class DeskScene {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       this.targetParallax.set(nx * 0.06, ny * 0.04);
-      if (this.dragging) {
-        const dx = (e.clientX - this.dragStart.x) / window.innerWidth;
-        const dy = (e.clientY - this.dragStart.y) / window.innerHeight;
-        this.targetPan.set(this.panStart.x - dx * 4.2, this.panStart.y - dy * 3.2);
-        this.clampPan();
+      if (this.pointerDown) {
+        const pxDx = e.clientX - this.dragStart.x;
+        const pxDy = e.clientY - this.dragStart.y;
+        if (!this.dragging && Math.hypot(pxDx, pxDy) > 6) {
+          this.dragging = true;
+          this.renderer.domElement.style.cursor = 'grabbing';
+        }
+        if (this.dragging) {
+          const scale = 1 / this.currentZoom;
+          const dx = pxDx / window.innerWidth;
+          const dy = pxDy / window.innerHeight;
+          this.targetPan.set(this.panStart.x - dx * 5.2 * scale, this.panStart.y - dy * 3.8 * scale);
+          this.clampPan();
+        }
       }
     });
 
@@ -146,22 +157,31 @@ export class DeskScene {
       { passive: false },
     );
 
-    // Arrastar com botão direito ou do meio para mover a câmera enquanto com zoom
+    // Arrastar com botão esquerdo, direito ou do meio para mover o livro na mesa
     this.renderer.domElement.addEventListener('contextmenu', (e) => {
-      if (this.targetZoom > 1.02) e.preventDefault();
+      if (this.dragging || this.targetZoom > 1.02) e.preventDefault();
     });
     this.renderer.domElement.addEventListener('pointerdown', (e) => {
-      if (e.button === 1 || e.button === 2) {
-        this.dragging = true;
+      if (e.button === 0 || e.button === 1 || e.button === 2) {
+        this.pointerDown = true;
+        this.dragging = false;
         this.dragStart.set(e.clientX, e.clientY);
         this.panStart.copy(this.targetPan);
       }
     });
     window.addEventListener('pointerup', () => {
+      if (this.dragging) this.lastDragEndedAt = performance.now();
+      this.pointerDown = false;
       this.dragging = false;
+      this.renderer.domElement.style.cursor = '';
     });
 
     this.resize(container);
+  }
+
+  /** Retorna true se o usuário acabou de arrastar a mesa (evita acionar clique acidental em opção). */
+  public wasJustDragged(): boolean {
+    return performance.now() - this.lastDragEndedAt < 180;
   }
 
   public adjustZoom(delta: number, biasX = 0, biasZ = 0): void {
@@ -173,7 +193,6 @@ export class DeskScene {
     }
     if (this.targetZoom <= 1.01) {
       this.targetZoom = 1.0;
-      this.targetPan.set(0, 0);
     }
     this.clampPan();
     this.onZoomChange?.(this.targetZoom);
@@ -186,17 +205,19 @@ export class DeskScene {
   }
 
   public focusPage(side: 'left' | 'right'): void {
-    this.targetZoom = 1.68;
-    this.targetPan.set(side === 'left' ? -1.02 : 1.02, 0.52);
+    this.targetZoom = 1.65;
+    // Livro está em z = 0.48 e lookZ base é -0.28 -> panY ~ 0.80 centraliza verticalmente a página!
+    this.targetPan.set(side === 'left' ? -1.02 : 1.02, 0.8);
     this.clampPan();
     this.onZoomChange?.(this.targetZoom);
   }
 
   private clampPan(): void {
-    const maxPanX = (this.targetZoom - 1) * 1.9;
-    const maxPanZ = (this.targetZoom - 1) * 1.55;
+    const maxPanX = 1.6 + (this.targetZoom - 1) * 1.9;
+    const minPanZ = -1.2 - (this.targetZoom - 1) * 1.0;
+    const maxPanZ = 1.45 + (this.targetZoom - 1) * 1.45;
     this.targetPan.x = Math.max(-maxPanX, Math.min(maxPanX, this.targetPan.x));
-    this.targetPan.y = Math.max(-maxPanZ * 0.65, Math.min(maxPanZ, this.targetPan.y));
+    this.targetPan.y = Math.max(minPanZ, Math.min(maxPanZ, this.targetPan.y));
   }
 
   public resize(container: HTMLElement): void {

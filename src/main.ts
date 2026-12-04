@@ -598,6 +598,7 @@ async function bootstrap() {
   });
 
   desk.renderer.domElement.addEventListener('click', (e) => {
+    if (desk.wasJustDragged()) return;
     const rect = desk.renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
