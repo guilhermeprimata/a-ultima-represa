@@ -39,7 +39,7 @@ Sua aventura termina aqui.
 @act 1
 @death
 
-Você vira as costas para o vagão tombado e corre pela brita solta, mas no escuro da Linha Morta quem corre cego escolhe onde cair. Seu pé prende num dormente podre e você vai ao chão de peito, soltando a lanterna. A manivela para de girar; a luz morre em dois segundos.
+Você vira as costas para o vagão tombado e corre pela brita solta, mas no escuro da Linha Morta correr às cegas é escolher onde cair. Seu pé prende num dormente podre e você vai ao chão de peito, soltando a lanterna. A manivela para de girar; a luz morre em dois segundos.
 
 No breu absoluto, os guinchos vêm de todos os lados ao mesmo tempo. Primeiro o peso frio nas botas, depois nas costas da mochila, depois nos punhos quando você tenta proteger o rosto. Você ainda acerta um com o cotovelo, mas há outros atrás dele, famintos demais para recuar sem luz.
 

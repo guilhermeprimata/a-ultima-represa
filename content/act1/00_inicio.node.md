@@ -31,4 +31,4 @@ O que você faz?
 ? Procura Damião na oficina -> [[v_damiao_oficina]]
 ? Vai até a plataforma ver Nino -> [[v_nino_plataforma]]
 ? Arromba o armário de Seu Ezequiel -> [[v_armario_ezequiel]]
-? Não perde tempo e parte agora mesmo pelos túneis -> [[lm_entrada]]
+? Dispensa voltas pela estação e pede logo o equipamento extra a Vó Benedita -> [[v_vo_despedida]]

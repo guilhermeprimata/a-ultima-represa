@@ -3,7 +3,7 @@
 @node rs_plano_pipa
 @act 2
 
-A noite no Pátio de Sucata passa curta, embalada pelo zumbido distante dos geradores e pelo cheiro persistente de graxa e solda fria. Antes que o sol esquente a lama rachada do leito seco, você come e bebe o que resta e acompanha a equipe de Boca-de-Ferro até a alça alta da Marginal. {{endday}}
+As horas até a troca de turno passam curtas no Pátio de Sucata, embaladas pelo zumbido distante dos geradores e pelo cheiro persistente de graxa e solda fria. Assim que os batedores voltam da Marginal com o sinal de movimento, você confere a mochila e acompanha a equipe de Boca-de-Ferro até a alça alta do viaduto.
 
 O calor já começa a tremer sobre o asfalto partido quando o comboio surge ao longe, levantando um rastro lento de poeira: um caminhão-pipa branco, com uma gota azul pintada no tanque de aço, escoltado na frente por uma picape blindada da Guarda Azul. Dois guardas de farda azul impecável vigiam a pista — um no banco do carona com um fuzil curto no colo, outro na caçamba atrás de uma chapa soldada.
 
@@ -56,15 +56,15 @@ O que você faz?
 @node rs_combate_guarda
 @act 2
 
-A emboscada atrasa por um segundo e o alarme estridente da escolta rompe o silêncio da Marginal. O vidro da picape não cede por inteiro, o motorista freia com violência e a porta do carona se abre num chute. Um guarda do Consórcio salta para o asfalto quente, já em posição de combate. A farda azul está impecável mesmo no meio da poeira; o rosto, duro e barbeado, vira direto na sua direção. {{rep consorcio -1}}
+O plano quebra o silêncio cedo demais e o alarme estridente da escolta rasga o ar da Marginal. Seja pelo tempo perdido na emboscada ou pela descida apressada na pista, o motorista da picape freia com violência antes que os Cães fechem o cerco, e a porta do carona se abre num chute. Um guarda do Consórcio salta para o asfalto quente, já em posição de combate. A farda azul está impecável mesmo no meio da poeira; o rosto, duro e barbeado, vira direto na sua direção. {{rep consorcio -1}}
 
 — Contato no viaduto! — grita ele no rádio preso ao ombro, enquanto saca o cassetete pesado de aço da cintura. — Carga de água sob ataque na alça norte! Peço reforço imediato!
 
-Mais atrás, o guincho dos Cães de Lata já bloqueou o caminhão-pipa contra o ônibus queimado e os tiros curtos espocam entre as muretas de concreto, levantando lascas brancas no ar quente. O cheiro de pólvora e diesel cru se mistura à poeira da pista. Mas este guarda está entre você e a cabine do tanque, avançando rápido sobre o entulho, com o cassetete erguido na altura do ombro e o olhar frio de quem treina todo dia para isso. Se ele mantiver o rádio aberto ou derrubar você, o assalto vira massacre. Se você recuar agora, terá que saltar a mureta baixa da alça e correr pela vala de sucata sob o olhar da escolta.
+Mais atrás, o guincho dos Cães de Lata já bloqueou o caminhão-pipa contra o ônibus queimado e os tiros curtos espocam entre as muretas de concreto, levantando lascas brancas no ar quente. O cheiro de pólvora e diesel cru se mistura à poeira da pista. Mas este guarda está entre você e a cabine do tanque, avançando rápido sobre o entulho, com o cassetete erguido na altura do ombro e o olhar frio de quem treina todo dia para isso. Se ele mantiver o rádio aberto ou derrubar você, o assalto vira massacre. Se você recuar agora, terá que saltar a mureta baixa da alça e mergulhar pela boca de drenagem sob o viaduto sob o olhar da escolta.
 
 Lute contra o GUARDA AZUL.
 
-@combat GUARDA AZUL per=8 vig=9 dmg=2 win=[[rs_pipa_vitoria]] flee=[[rs_fuga_vala]] fleecost=2
+@combat GUARDA AZUL per=8 vig=9 dmg=2 win=[[rs_pipa_vitoria]] flee=[[su_de_rio_seco]] fleecost=2
 
 @node rs_pipa_vitoria
 @act 2
@@ -73,15 +73,17 @@ O caminhão-pipa branco entra pelo portão do Pátio de Sucata sob buzinas, bati
 
 Boca-de-Ferro sobe no para-lama do tanque, confere o lacre com a mão pesada e gira o registro de bronze. Um jorro limpo, frio e transparente cai na primeira caneca de lata, brilhando como vidro no ar seco. Ele bebe um gole curto, limpa o metal do queixo com a manga da camisa e estende a torneira aberta para o seu cantil. {{agua +2; rep caes +1}}
 
-— Palavra dada — diz ele, seco, batendo a unha no aço da mandíbula. — Palavra cumprida. O Pátio bebe hoje. E o Javali é seu até a Comporta.
+— Palavra dada — diz ele, seco, batendo a unha no aço da mandíbula. — Palavra cumprida. O Pátio bebe hoje. E o Javali abre o portão da Comporta pra você.
 
-Sob a lona da garagem, o caminhão blindado ruge alto, soltando fumaça preta pelo escapamento vertical. A frente dele leva um aríete feito de trilho de trem soldado em cunha, capaz de abrir passagem onde nenhum pé passa. {{codeword +MOTOR}}
+Ele enfia um tubo gasto de sinalizador verde no bolso da sua jaqueta. Sob a lona da garagem, o caminhão blindado ruge alto, soltando fumaça preta pelo escapamento vertical. A frente dele leva um aríete feito de trilho de trem soldado em cunha, capaz de arrebentar cancelas onde nenhum pé passa. {{codeword +MOTOR}}
 
-Os Cães carregam a caçamba com correntes e placas extras de proteção. Antes de subir na cabine de aço, você olha uma última vez para a avenida dos arranha-céus à distância: a luz vermelha da antena de rádio continua piscando lá no alto, no meio da poeira dourada do fim da tarde.
+— A gente deixa você antes dos holofotes ou espera no contorno da Espinha — completa Boca-de-Ferro. — Quando quiser que o Javali atravesse a cancela de carga, risca o sinalizador verde no asfalto. O resto é ferro e fumaça.
+
+Os Cães carregam a caçamba com correntes e placas extras de proteção. Antes de subir na cabine de aço, você olha uma última vez para a avenida dos arranha-céus à distância: a luz vermelha da antena de rádio continua piscando lá no alto, no meio da poeira dourada.
 
 O motorista acelera duas vezes, esperando sua ordem.
 
 Para onde vocês vão?
 
-? Sobe na cabine do Javali e segue direto para a Comporta -> [[comporta_chegada]]
+? Sobe na cabine do Javali para descer na última curva antes da Comporta -> [[comporta_chegada]]
 ? Pede uma parada rápida na base da Espinha para investigar o sinal de rádio -> [[torre_inicio]]

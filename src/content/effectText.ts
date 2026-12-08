@@ -22,6 +22,33 @@ const FACTION_NAME: Record<string, string> = {
   feira: 'a Feira',
 };
 
+const KNOWN_LABELS: Record<string, string> = {
+  carta_da_vo: 'Carta da Vó',
+  mapa_da_vo: 'Mapa da Vó',
+  lanterna_dinamo: 'Lanterna de dínamo',
+  mascara_de_gas: 'Máscara de gás',
+  kit_medico: 'Kit médico',
+  estilingue: 'Estilingue',
+  uniforme_azul: 'Uniforme azul rasgado',
+  passe_da_comporta: 'Passe da Comporta',
+  livro_de_anesia: 'Livro de Anésia',
+  planta_7: 'Planta 7',
+  chave_da_valvula: 'Chave da válvula',
+  radio_de_bolso: 'Rádio de bolso',
+  maos: 'Mãos nuas',
+  faca: 'Faca',
+  facao: 'Facão',
+  cano: 'Cano de ferro',
+  machadinha: 'Machadinha',
+  revolver: 'Revólver',
+  espingarda: 'Espingarda',
+  pirata: 'Pirata',
+  mosca: 'Mosca',
+  lua: 'Lua',
+  candida: 'Irmã Cândida',
+  damiao: 'Damião',
+};
+
 function titleCase(id: string): string {
   return id
     .split('_')
@@ -30,7 +57,7 @@ function titleCase(id: string): string {
 }
 
 export function itemLabel(id: string): string {
-  return titleCase(id);
+  return KNOWN_LABELS[id.toLowerCase()] ?? titleCase(id);
 }
 
 export function effectToText(e: Effect): string {

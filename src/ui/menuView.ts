@@ -4,12 +4,15 @@ import type { Gender, PlayMode } from '../engine/state';
 export interface MenuCallbacks {
   onNewGame: () => void;
   onToggleMode: () => void;
+  onToggleAuditor: () => void;
+  onJumpToPage: () => void;
   onToggleSound: () => void;
   onToggleDrone: () => void;
   onSetQuality: (q: Quality) => void;
   onToggleCleanPaper: () => void;
   onFingerBack: () => void;
   onGoToFront: (nodeId: string) => void;
+  onReturnToAdventure: () => void;
   onCloseBook: () => void;
   onRollDice: () => void;
   onToggleDiceCount: () => void;
@@ -97,6 +100,8 @@ export class MenuView {
 
   public renderPanel(info: {
     mode: PlayMode;
+    auditor: boolean;
+    inFrontMatter: boolean;
     sound: boolean;
     drone: boolean;
     quality: Quality;
@@ -108,14 +113,21 @@ export class MenuView {
       <div class="menu-title">A Última Represa</div>
       <div class="menu-sub">pág. atual: ${info.pageLabel || 'capa'}</div>
       <button class="menu-item" data-act="continue">Continuar leitura</button>
+      ${info.inFrontMatter ? '<button class="menu-item" data-act="return">Voltar à minha página</button>' : ''}
       <button class="menu-item" data-act="new">Novo jogo (rolar atributos)</button>
       <button class="menu-item" data-act="finger" ${info.canFinger ? '' : 'disabled'}>Dedo na página (voltar 1×)</button>
+      ${info.mode === 'purista' ? '<button class="menu-item" data-act="jump">Ir para página nº…</button>' : ''}
       <hr/>
       <button class="menu-item" data-act="map">Ver Mapa da Caldeira</button>
       <button class="menu-item" data-act="rules">Ver Como Jogar</button>
       <button class="menu-item" data-act="cover">Fechar livro (capa)</button>
       <hr/>
       <button class="menu-item" data-act="mode">Modo: <b>${info.mode === 'assistido' ? 'Assistido' : 'Purista'}</b></button>
+      ${
+        info.mode === 'purista'
+          ? `<button class="menu-item" data-act="auditor">Auditor de regras: <b>${info.auditor ? 'Ligado' : 'Desligado'}</b></button>`
+          : ''
+      }
       <button class="menu-item" data-act="sound">Som: <b>${info.sound ? 'Ligado' : 'Mudo'}</b></button>
       <button class="menu-item" data-act="drone">Drone ambiente: <b>${info.drone ? 'Ligado' : 'Mudo'}</b></button>
       <button class="menu-item" data-act="clean">Papel limpo: <b>${info.cleanPaper ? 'Sim' : 'Não'}</b></button>
@@ -129,6 +141,10 @@ export class MenuView {
     `;
 
     this.panel.querySelector('[data-act="continue"]')?.addEventListener('click', () => this.toggle(false));
+    this.panel.querySelector('[data-act="return"]')?.addEventListener('click', () => {
+      this.toggle(false);
+      this.cb.onReturnToAdventure();
+    });
     this.panel.querySelector('[data-act="new"]')?.addEventListener('click', () => {
       this.toggle(false);
       this.cb.onNewGame();
@@ -136,6 +152,10 @@ export class MenuView {
     this.panel.querySelector('[data-act="finger"]')?.addEventListener('click', () => {
       this.toggle(false);
       this.cb.onFingerBack();
+    });
+    this.panel.querySelector('[data-act="jump"]')?.addEventListener('click', () => {
+      this.toggle(false);
+      this.cb.onJumpToPage();
     });
     this.panel.querySelector('[data-act="map"]')?.addEventListener('click', () => {
       this.toggle(false);
@@ -150,6 +170,7 @@ export class MenuView {
       this.cb.onCloseBook();
     });
     this.panel.querySelector('[data-act="mode"]')?.addEventListener('click', () => this.cb.onToggleMode());
+    this.panel.querySelector('[data-act="auditor"]')?.addEventListener('click', () => this.cb.onToggleAuditor());
     this.panel.querySelector('[data-act="sound"]')?.addEventListener('click', () => this.cb.onToggleSound());
     this.panel.querySelector('[data-act="drone"]')?.addEventListener('click', () => this.cb.onToggleDrone());
     this.panel.querySelector('[data-act="clean"]')?.addEventListener('click', () => this.cb.onToggleCleanPaper());
@@ -165,7 +186,6 @@ export interface CreationResult {
   pericia: number;
   vigor: number;
   estrela: number;
-  extraItem: 'mascara_de_gas' | 'kit_medico' | 'estilingue';
 }
 
 /** Folha de criação de personagem (rola nos dados físicos 3D da mesa!). */
@@ -178,14 +198,13 @@ export function openCharacterSheet(
   let per: number | null = null;
   let vig: number | null = null;
   let est: number | null = null;
-  let extra: CreationResult['extraItem'] = 'mascara_de_gas';
 
   const draw = () => {
     const ready = per !== null && vig !== null && est !== null;
     wrap.innerHTML = `
       <div class="char-sheet">
         <h2>Folha de Aventura · Vila Paraíso</h2>
-        <p class="char-sub">Antes de subir para a Caldeira, anote seu nome e role os dados na mesa.</p>
+        <p class="char-sub">Antes de subir para a Caldeira, anote seu nome e role os dados na mesa. Seu equipamento extra será escolhido com Vó Benedita antes de partir.</p>
         <div class="char-row">
           <label>Nome: <input id="c-name" type="text" placeholder="ex.: Clara, Tomás..." maxlength="24" /></label>
           <span class="char-gen">
@@ -207,12 +226,6 @@ export function openCharacterSheet(
             <button id="r-est" ${est !== null ? 'disabled' : ''}>Rolar 1d6</button>
           </div>
         </div>
-        <div class="char-extra">
-          <b>Escolha 1 equipamento extra da vila:</b>
-          <label><input type="radio" name="c-ext" value="mascara_de_gas" ${extra === 'mascara_de_gas' ? 'checked' : ''}/> Máscara de gás (protege contra Contaminação)</label>
-          <label><input type="radio" name="c-ext" value="kit_medico" ${extra === 'kit_medico' ? 'checked' : ''}/> Kit médico (+2 Remédios na mochila)</label>
-          <label><input type="radio" name="c-ext" value="estilingue" ${extra === 'estilingue' ? 'checked' : ''}/> Estilingue com 10 pedras (disparo silencioso)</label>
-        </div>
         <div class="char-foot">
           <button id="c-cancel">Voltar</button>
           <button id="c-start" class="primary" ${ready ? '' : 'disabled'}>Abrir na página 1</button>
@@ -230,11 +243,6 @@ export function openCharacterSheet(
       r.checked = r.value === savedGen;
       r.addEventListener('change', () => {
         wrap.dataset['gen'] = r.value;
-      });
-    });
-    wrap.querySelectorAll<HTMLInputElement>('input[name="c-ext"]').forEach((r) => {
-      r.addEventListener('change', () => {
-        extra = r.value as CreationResult['extraItem'];
       });
     });
 
@@ -265,7 +273,7 @@ export function openCharacterSheet(
       const name = (wrap.dataset['name'] ?? '').trim() || 'Buscador';
       const gender: Gender = wrap.dataset['gen'] === 'o' ? 'o' : 'a';
       wrap.remove();
-      onComplete({ name, gender, pericia: per, vigor: vig, estrela: est, extraItem: extra });
+      onComplete({ name, gender, pericia: per, vigor: vig, estrela: est });
     });
   };
 

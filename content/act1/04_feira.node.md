@@ -4,7 +4,7 @@
 
 A sombra do Viaduto das Almas tem dez metros de altura e o tamanho de um bairro inteiro. Depois da escuridão muda dos túneis ou do calor vazio da avenida, o barulho da Feira bate no peito como uma parede: gritaria de pregão, martelo em chapa de lata, fritura chiando em óleo reaproveitado há semanas.
 
-Entre os pilares colossais de concreto, lonas azuis desbotadas e toldos de caminhão cobrem fileiras de barracas montadas em carrinhos de supermercado. Trocam-se pilhas, parafusos, sapatos sem par, sal grosso, remédio vencido e notícia. Bem no centro, pendurado por correntes grossas sob o arco mais alto, balança um sino de bronze esverdeado. Embaixo dele, num tablado feito de estrados de madeira, senta-se a Juíza do Sino.
+Entre os pilares colossais de concreto, lonas cinzentas e remendadas e toldos de caminhão cobrem fileiras de barracas montadas em carrinhos de supermercado. Trocam-se pilhas, parafusos, sapatos sem par, sal grosso, remédio vencido e notícia. Bem no centro, pendurado por correntes grossas sob o arco mais alto, balança um sino de bronze esverdeado. Embaixo dele, num tablado feito de estrados de madeira, senta-se a Juíza do Sino.
 
 Ninguém saca arma aqui dentro. Quem puxa ferro ou dispara sob o Viaduto ouve o sino — e nunca gosta do que vem depois da badalada.
 
@@ -22,18 +22,18 @@ Você veio até aqui para descobrir como chegar à Represa do Anjo e quanto o Co
 
 A barraca de Tia Rosa é um fogareiro de tambor cortado, uma grelha preta de gordura e uma fila que nunca encurta. Ela tem os braços grossos, lenço amarrado no cabelo grisalho e um sorriso largo que não esconde os olhos atentos de quem calcula o peso de uma mochila em dois segundos.
 
-— Chega mais, criatura — chama ela, virando os espetos com uma pinça de arame. — Espetinho de gato, digo, de frango, quentinho! Uma carga o espeto, duas cargas o cantil de água fervida duas vezes. E se quiser saber de quem passou por aqui ontem, paga um espeto que eu falo de graça.
+— Chega mais, criatura — chama ela, virando os espetos com uma pinça de arame. — Espetinho de gato, digo, de frango, quentinho! Uma carga o espeto, duas cargas o cantil de água fervida duas vezes. Sem pilha no bolso? Carrega dois sacos de carvão da carroça ali atrás pra mim que eu te arrumo um espeto no suor. E notícia fresca da Comporta vai de brinde, porque cliente morto de surpresa não volta pra comprar.
 
 A gritaria de pregão ao redor quase abafa o chiado da chapa, mas quando Tia Rosa baixa a voz e se inclina sobre a fumaça, você escuta cada sílaba. Ela olha para o seu rosto seco de poeira e balança a cabeça devagar.
 
 — Tá procurando o Consórcio, né? — murmura ela, sem parar de abanar a brasa. — Antes de gastar sola até lá em cima, passa no tablado da Juíza ou pergunta na roda da praça. Chegou um sujeito ontem da Comporta sem cantil e sem sapato. Não trouxe boa notícia, não.
 
-Você conta as pilhas no bolso. Cada carga gasta aqui faz falta na estrada, mas barriga vazia e cantil seco matam mais depressa do que qualquer guarda.
+Você conta as pilhas no bolso e sente o peso nas pernas. Cada carga gasta aqui faz falta na estrada, mas barriga vazia e cantil seco matam mais depressa do que qualquer guarda.
 
 ? Comprar 1 comida (1 carga) e seguir até a banca de Zé Pólvora -> [[feira_ze_polvora]] {requires: cargas>=1} {effects: cargas -1; comida +1}
 ? Comprar 1 água fervida (2 cargas) e seguir até o tablado da Juíza -> [[feira_juiza]] {requires: cargas>=2} {effects: cargas -2; agua +1}
-? Comprar 1 água e 1 comida (3 cargas) e ir direto à roda da praça -> [[feira_revelacao]] {requires: cargas>=3} {effects: cargas -3; agua +1; comida +1}
-? Não comprar nada e seguir para a banca de Zé Pólvora -> [[feira_ze_polvora]]
+? Carregar os sacos de carvão de Tia Rosa em troca de 1 comida e ir até a Juíza -> [[feira_juiza]] {effects: vigor -2; comida +1}
+? Poupar cargas e fôlego, agradecer o aviso e seguir para a banca de Zé Pólvora -> [[feira_ze_polvora]]
 
 @node feira_ze_polvora
 @act 1
@@ -65,7 +65,7 @@ Bico está encostado na mureta, jogando dados lascados contra a parede com dois 
 Você mede a distância entre vocês dois e olha para o vão dos pneus. Se usar força bruta aqui, o barulho pode chamar os vigias da Feira — e ouvir o Sino nunca acaba bem. Por outro lado, se você conhece alguém respeitado entre os Toupeiras, talvez consiga dobrar Bico sem levantar um dedo.
 
 ? Se tiver a palavra-chave MOSCA, usar o nome dele para pressionar Bico -> [[feira_divida_resolvida]] {requires: codeword:MOSCA}
-? Arriscar sacar a arma e obrigar Bico a pagar na marra -> [[feira_divida_luta]]
+? Arriscar sacar a arma e obrigar Bico a pagar na marra -> [[feira_divida_luta]] {effects: rep toupeiras -1}
 ? Desistir da cobrança antes que o Sino toque e seguir para a Juíza -> [[feira_juiza]]
 
 @node feira_divida_luta
@@ -84,7 +84,7 @@ Se você derrubar Bico depressa, resolve a dívida antes que alguém do tablado 
 @node feira_divida_resolvida
 @act 1
 
-Bico entende rápido que perdeu o blefe. Com um resmungo azedo e o maxilar travado, ele enfia a mão no bolso interno do colete, arranca quatro pilhas presas num elástico velho e joga tudo contra o seu peito. Antes que você diga qualquer coisa, ele dá as costas e some pelo vão estreito entre os pneus queimados, seguido de perto pelos outros dois. O cheiro de fritura e a gritaria do pregão voltam a engolir o beco como se nada tivesse acontecido.
+Bico percebe rápido que não vai sair ganhando dali — nem no grito, nem no ferro. Com um resmungo azedo e o maxilar travado, ele limpa o canto da boca, enfia a mão no bolso interno do colete e arranca quatro pilhas presas num elástico velho, jogando tudo contra o seu peito. Antes que algum vigia do Sino apareça na boca do beco, ele recua depressa pelo vão estreito entre os pneus queimados, seguido de perto pelos outros dois. O cheiro de fritura e a gritaria do pregão voltam a engolir o beco como se nada tivesse acontecido.
 
 De volta à banca perto do pilar rachado, Zé Pólvora pega o maço de pilhas, encosta cada uma num voltímetro remendado com fita crepe e acompanha o ponteiro subir com o olho bom. Ele assente devagar, guarda as cargas numa lata de biscoito enferrujada e empurra o embrulho engordurado pelo balcão na sua direção.
 
@@ -94,7 +94,7 @@ Quando você desenrola o pano, o revólver é pesado, frio e tem o tambor riscad
 
 {{weapon revolver; municao +4}}
 
-Com o peso novo no cinto, você sente menos frio na barriga ao pensar na estrada — mas ainda precisa descobrir o que está acontecendo lá em cima na Represa.
+Com o peso novo guardado no fundo da mochila, você sente menos frio na barriga ao pensar na estrada — mas ainda precisa descobrir o que está acontecendo lá em cima na Represa.
 
 ? Passar pelo tablado da Juíza do Sino antes de decidir a rota -> [[feira_juiza]]
 ? Ir direto para a praça central ouvir as notícias da Comporta -> [[feira_revelacao]]
@@ -117,9 +117,31 @@ Ela puxa um pedaço de giz do avental e risca um pequeno sino no punho da sua ja
 
 {{codeword +SINO; rep feira +1}}
 
-— Vai lá ouvir o homem que voltou da Comporta — conclui ela. — Depois decide se ainda quer bater na porta do Consórcio.
+— Vai lá ouvir o homem que voltou da Comporta — conclui ela, encostando os nós dos dedos na corda grossa do sino. — Ou, se quiser perguntar o que aconteceu com os últimos buscadores que subiram à Represa e o preço real das rotas lá fora, senta na fila de audiência. Meu tempo sob o Viaduto custa suor ou pilha, mas sai mais barato do que morrer por ignorância.
 
-? Ir até o pilar leste ouvir o sobrevivente da Comporta -> [[feira_revelacao]]
+? Agradecer a marca do Sino e ir direto ao pilar leste ouvir o sobrevivente da Comporta -> [[feira_revelacao]]
+? Esperar na fila de audiência para perguntar à Juíza sobre os últimos buscadores e as rotas -> [[feira_juiza_audiencia]] {effects: vigor -1}
+? Pagar 1 carga para falar em particular com a Juíza sem esperar na fila -> [[feira_juiza_audiencia]] {requires: cargas>=1} {effects: cargas -1}
+
+@node feira_juiza_audiencia
+@act 1
+
+Atrás do tablado, onde a gritaria do pregão chega abafada pelo concreto e o cheiro de gordura quente se mistura ao de latão velho, Dona Marta serve um dedo de chá ralo de casca seca em duas canecas amassadas e não oferece açúcar. Um vigia de braços cruzados guarda a mesa de câmbio da Feira, coberta por balanças tortas, pilhas numeradas e dois galões trancados com corrente.
+
+— Nos últimos três meses, quatro duplas passaram por baixo deste Sino com galão vazio e carga no bolso — diz a Juíza, sem mudar o tom lento e solene. — Uma delas era da sua linha de metrô, mas de outra estação. Nenhuma voltou. O Consórcio não tá apenas caro; tá calado. E quando gente de uniforme azul fica calada, é porque tá preparando mudança.
+
+Ela apoia a caneca sobre o joelho e levanta três dedos nodosos, medindo a sua atenção.
+
+— Se ainda insistir em subir, escolhe bem o veneno. Pelo Rio Seco, Boca-de-Ferro e os Cães de Lata são brutos, mas ele nunca mente e tem motor blindado. Pelo Centro, o Pastor Abdias prega a sede como virtude, embora corra boato de que na Catedral falta menos água do que no sermão — e uma velha na Biblioteca ainda guarda plantas da cidade inteira. Por baixo, os Toupeiras vendem passagem até o Hospital São Lázaro — único lugar onde ainda existe antibiótico de verdade, se você tiver estômago pro preço do doutor.
+
+Ela aponta para a mesa atrás do vigia e para o movimento junto à barreira leste, onde dois homens prendem correntes novas num portão de grade.
+
+— Aqui a paz custa caro, mas ninguém sai de mão abanando se souber negociar. O homem da Comporta ainda tá falando perto do pilar leste; quando terminar aqui, vai ouvir da boca dele o que sobrou da fila lá em cima.
+
+? Agradecer o conselho e seguir descansad{o|a} para o pilar leste -> [[feira_revelacao]]
+? Comprar 1 água limpa da reserva do Sino (2 cargas) antes de seguir para a praça -> [[feira_revelacao]] {requires: cargas>=2} {effects: cargas -2; agua +1}
+? Trocar 1 comida por 2 cargas na mesa de câmbio do Sino e ir ao pilar leste -> [[feira_revelacao]] {requires: comida>=1} {effects: comida -1; cargas +2}
+? Ajudar os vigias do Sino a reforçar as correntes da barreira leste em troca de 1 carga e respeito -> [[feira_revelacao]] {effects: vigor -1; cargas +1; rep feira +1}
 
 @node feira_revelacao
 @act 1

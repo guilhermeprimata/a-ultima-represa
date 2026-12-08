@@ -24,20 +24,20 @@ A brita range sob as suas botas. Você prende a respiração e acompanha com o f
 
 O primeiro bicho cai do teto do vagão a dois palmos do seu ombro, levantando uma nuvem de poeira cinzenta. Cheira a pano podre, gordura velha e ferro oxidado. O focinho pelado se abre num estalo e mostra dois incisivos tortos, cor de osso queimado. Atrás dele, outros dois escorregam pelas ferragens retorcidas, mas recuam com um chiado quando a luz da lanterna bate direto nos olhos deles. O maior não recua: está faminto, ou defendendo o ninho feito de espuma de banco rasgada dentro da carcaça.
 
-Você firma o pé esquerdo no trilho frio, ergue a arma e mantém a lanterna colada ao punho para não perder o bicho de vista na escuridão total. O rato gigante arqueia o lombo e salta com um guincho rasgado contra a sua perna no espaço apertado entre o aço e o concreto.
+Você firma o pé esquerdo no trilho frio, ergue a arma e mantém a lanterna colada ao punho para não perder o bicho de vista na escuridão total. Dar as costas e correr às cegas pela brita escura seria entregar o corpo à ninhada inteira. O rato gigante arqueia o lombo e salta com um guincho rasgado contra a sua perna no espaço apertado entre o aço e o concreto.
 
 @combat RATO GIGANTE per=6 vig=5 dmg=1 win=[[lm_ratos_vitoria]] flee=[[morte_ratos]] fleecost=2
 
 @node lm_ratos_vitoria
 @act 1
 
-O silêncio volta a pesar na Linha Morta — sem água pingando, sem vento, só a sua respiração curta batendo na parede de concreto e o cheiro de poeira levantada que gruda na garganta. Os outros ratos que espiavam pelas janelas quebradas recuaram para o fundo da carcaça, deixando apenas o arrastar distante de patas no metal oco.
+O silêncio volta a pesar na Linha Morta — sem água pingando, sem vento, só a sua respiração curta batendo na parede de concreto e o cheiro de poeira levantada que gruda na garganta. Os ratos que espiavam pelas janelas quebradas recuaram para o fundo da carcaça, deixando apenas o arrastar distante de patas no metal oco.
 
-Você gira a manivela mais duas vezes e ilumina o interior do vagão antes de seguir. Os assentos de fibra azul estão rachados e cobertos de cinza seca; no chão, panfletos antigos de propaganda que ninguém mais entende viram pó ao toque da bota. Perto da porta travada, porém, há uma caixa metálica de primeiros socorros meio arrombada e a mochila apodrecida de algum buscador que não teve a mesma sorte. As alças já foram roídas até os fios de náilon, mas o fundo da caixa escapou dos dentes. Ali dentro você encontra uma pilha recarregável intacta, ainda morna de carga no teste rápido do polegar, e uma lata pequena de sardinha amassada nas bordas, mas ainda vedada.
+Você gira a manivela mais duas vezes e ilumina o interior do vagão antes de seguir. Os assentos de fibra encardida estão rachados e cobertos de cinza seca; no chão, panfletos antigos de propaganda que ninguém mais entende viram pó ao toque da bota. Perto da porta travada, porém, há uma caixa metálica de primeiros socorros meio arrombada e a mochila apodrecida de algum buscador que não teve a mesma sorte. As alças já foram roídas até os fios de náilon, mas o fundo da caixa escapou dos dentes. Ali dentro você encontra uma pilha recarregável intacta, ainda cheia no teste rápido nos contatos da lanterna, e uma lata pequena de sardinha amassada nas bordas, mas ainda vedada.
 
 {{cargas +1; comida +1}}
 
-Você limpa a lâmina num pedaço de pano seco e guarda os achados. O túnel adiante curva devagar para a esquerda, onde o chão fica mais plano e os trilhos começam a descer em direção às galerias controladas pelos Toupeiras. A luz da lanterna pisca quando você solta a manivela. Seus ombros já pesam do ar parado e sem correnteza.
+Você limpa a poeira das mãos num pedaço de pano seco, confere a arma e guarda os achados. O túnel adiante curva devagar para a esquerda, onde o chão fica mais plano e os trilhos começam a descer em direção às galerias controladas pelos Toupeiras. A luz da lanterna pisca quando você solta a manivela. Seus ombros já pesam do ar parado e sem correnteza.
 
 ? Seguir pelo túnel principal e procurar um nicho para descansar antes do bloqueio -> [[lm_tunel_noite]]
 ? Desviar ainda pela galeria lateral de onde veio o ganido no bueiro -> [[lm_bueiro_pirata]]
@@ -62,11 +62,11 @@ A descida engole o túnel num rugido de ferro contra ferro. Você bombeia a gang
 
 A lanterna presa no cinto balança e joga sombras malucas nas colunas de concreto e nos cabos mortos pendurados no teto. Ratos saltam dos trilhos como pedras assustadas, seus guinchos engolidos pelo barulho das rodas. Na curva fechada, o carrinho inclina sobre o eixo direito, ameaça sair da linha e você joga todo o peso do corpo para dentro, puxando a alavanca do freio com os dois braços até as faíscas iluminarem o túnel inteiro de laranja vivo. O metal grita, o cheiro de aço queimado arde no nariz e o carrinho estanca com um tranco seco a dez passos de uma barricada feita de dormentes empilhados e grades de ferro.
 
-Você salta da plataforma com as pernas tremendo e o coração batendo na garganta, mas inteiro. Economizou horas de caminhada no escuro e chegou antes mesmo de o dia virar — sem gastar água nem comida no caminho.
+Você salta da plataforma com as pernas tremendo e o coração batendo na garganta, mas inteir{o|a}. Economizou horas de caminhada no escuro e chegou antes mesmo de o dia virar — sem gastar água nem comida no caminho.
 
 Do outro lado da barricada, duas lanternas fortes ligadas a baterias acendem direto no seu rosto, cegando você por um segundo.
 
-— Olha só quem chegou de expresso — diz uma voz rouca atrás da luz. — Desliga essa manivela e mostra as mãos, superfície.
+— Olha só quem chegou de expresso — diz uma voz rouca atrás da luz. — Desliga essa manivela e mostra as mãos, espertinh{o|a}.
 
 ? Levantar as mãos e avançar até a barreira dos Toupeiras -> [[lm_toupeiras]]
 ? Dar meia-volta no escuro antes que eles pulem a barricada -> [[lm_tunel_noite]] {effects: vigor -1}
@@ -75,13 +75,13 @@ Do outro lado da barricada, duas lanternas fortes ligadas a baterias acendem dir
 @act 1
 @illustration ill_07_pirata_bueiro half-top
 
-A grade de ferro do bueiro lateral foi arrancada pela metade e tombou de atravessado sobre o fosso seco de drenagem. Quando você gira a manivela da lanterna e aponta o foco para baixo, dois olhos diferentes devolvem o brilho no escuro: um castanho quente, outro quase branco, leitoso.
+Na galeria de drenagem que liga o bueiro da avenida aos trilhos da Linha Morta, uma grade de ferro arrancada pela metade tombou de atravessado sobre o fosso seco. Quando você gira a manivela da lanterna e aponta o foco para baixo, dois olhos diferentes devolvem o brilho no escuro: um castanho quente, outro quase branco, leitoso.
 
 É um vira-lata caramelo, magro de aparecerem todas as costelas sob o pelo sujo de cinza, com a orelha esquerda cortada quase rente à cabeça. A pata traseira dele ficou presa entre duas barras tortas da grade pesada. Ele não late — na Linha Morta, bicho que late não dura uma semana. Só rosna baixo, um som curto de garganta seca, tentando puxar a perna sem força enquanto observa cada movimento seu.
 
 Você se agacha na borda do fosso. O ar ali cheira a ferro velho e poeira de cimento, sem uma gota de água no fundo da calha onde antigamente corria chuva. A grade pesa uns quarenta quilos; levantá-la sozinh{o|a} vai exigir alavanca, tempo e paciência. Acalmar um cachorro machucado e desconfiado no escuro exige comida ou disposição para levar uma mordida.
 
-Ao longe, os guinchos dos ratos voltam a ecoar pelo túnel principal. Se você dividir uma ração ou forçar a grade à mão, vai atrasar a travessia e chegar cansad{o|a} ao trecho dos Toupeiras. Se deixá-lo ali, os ratos encontram o fosso antes do amanhecer.
+Ao longe, guinchos agudos de ratos ecoam pelo túnel principal. Se você dividir uma ração ou forçar a grade à mão, vai atrasar a travessia e chegar cansad{o|a} ao trecho dos Toupeiras. Se deixá-lo ali, os ratos encontram o fosso antes do amanhecer.
 
 ? Jogar parte da sua comida para acalmá-lo e levantar a grade com cuidado -> [[lm_pirata_salvo]] {requires: comida>=1} {effects: comida -1}
 ? Forçar a grade sem comida, arriscando uma mordida -> [[lm_pirata_salvo]] {effects: damage 2}
@@ -112,7 +112,7 @@ Sem vento e sem água pingando em lugar nenhum, o silêncio ali dentro é tão d
 
 {{endday}}
 
-Quando você acorda, não há sol para avisar que amanheceu — só um cheiro distante de óleo queimado, suor e tabaco ruim vindo do túnel adiante. Sinal de gente. E debaixo da terra, gente organizada quase sempre significa Toupeiras.
+Quando você acorda, não há sol para avisar que amanheceu — só um cheiro conhecido de óleo queimado, suor e tabaco ruim vindo do túnel adiante. O posto avançado dos Toupeiras não está longe.
 
 Você recolhe a mochila, confere a arma no cinto e volta aos trilhos. Cem metros adiante, uma barricada de grades e chapas de aço fecha a galeria de parede a parede, iluminada por duas lâmpadas ligadas a baterias de caminhão. À esquerda, um duto estreito de esgoto seco contorna a barreira por baixo, exalando um cheiro azedo de lodo químico.
 
@@ -124,11 +124,11 @@ Você recolhe a mochila, confere a arma no cinto e volta aos trilhos. Cem metros
 
 A barricada dos Toupeiras corta o túnel de parede a parede como uma dentadura de ferro torto, feita de grades de bueiro soldadas, dormentes empilhados e chapas de carroceria. Dois guardas de capacete de obra rachado e lenço sujo no pescoço seguram bastões de vergalhão e uma espingarda velha de cano serrado. O ar ali cheira a suor velho, graxa de bateria de caminhão e querosene barato.
 
-— Vila Paraíso? — pergunta o mais alto, batendo a ponta do vergalhão na chapa de ferro para fazer o som correr pelo túnel. — O cheiro de vela entrega vocês de longe. Quer passar pro Viaduto, paga o pedágio: duas cargas por cabeça. Sem choro, sem fiado, sem história triste de filtro quebrado.
+— Vila Paraíso? — pergunta o mais alto, batendo a ponta do vergalhão na chapa de ferro para fazer o som correr pelo túnel. — O cheiro de vela entrega vocês de longe. Quer passar pro Viaduto, paga o pedágio: duas cargas por cabeça. Sem choro, sem fiado, sem história triste de racionamento.
 
 Atrás deles, sentado sobre um caixote de plástico virado sob a luz amarela da lâmpada, um sujeito magro demais gira um molho enorme de chaves no dedo indicador. As chaves tinem sem parar, num ritmo nervoso que irrita até os guardas. Ele espia você por cima do ombro, avalia suas botas e dá um sorriso torto, sem metade dos molares.
 
-— Ei, calma lá, chefe — interrompe o magro, levantando-se com um salto miúdo. — Se esse aí veio da Paraíso, eu conheço a trilha deles e sei quem paga direito. Deixa comigo que eu acerto a taxa e ainda guio até a escada da Feira sem dar trabalho.
+— Ei, calma lá, chefe — interrompe o magro, levantando-se com um salto miúdo. — Se ess{e|a} aí veio da Paraíso, eu conheço a trilha deles e sei quem paga direito. Deixa comigo que eu acerto a taxa e ainda guio até a escada da Feira sem dar trabalho.
 
 O guarda mais alto cospe no chão seco, ajeita o vergalhão na palma da mão e olha para você, esperando a resposta.
 
@@ -153,18 +153,19 @@ Se você tentar recuar de costas pelo corredor estreito, vira alvo fácil no mei
 @act 1
 @illustration ill_08_mosca half-top
 
-O magro do molho de chaves puxa você para um corredor lateral atrás da barricada antes que os outros decidam cobrar mais caro — ou antes que chegue reforço. Ele anda depressa, ombros curvados, fazendo o ferro das chaves bater sem pausa: *tlim-tlim-tlim*.
+Antes que os guardas da barricada fechem o corredor — ou antes que o segundo turno apareça no túnel —, um sujeito magro demais, girando um molho enorme de chaves no dedo indicador, surge da sombra atrás das chapas de aço e puxa você pela manga para um desvio lateral. Ele anda depressa, ombros curvados, fazendo o ferro das chaves bater sem pausa: *tlim-tlim-tlim*.
 
-— Mosca, prazer, seu guia de luxo pro buraco mais fundo da Caldeira — dispara ele sem respirar. — Calma, não olha assim pras chaves, nenhuma abre cofre do Consórcio, mas uma hora alguma porta serve. Ô, tu tá com cara de quem subiu atrás de água, acertei? Todo mundo da Paraíso tá com essa cara seca hoje.
+— Calma, calma, respira — dispara ele sem perder o passo, espiando para trás. — Seja lá como você passou por aqueles dois cabeças-duras, ficar parad{o|a} ali perto da grade é pedir chumbo grosso. Mosca, prazer, seu guia de luxo pro buraco mais fundo da Caldeira. Não olha assim pras chaves: nenhuma abre cofre do Consórcio, mas uma hora alguma porta serve. Ô, tu tá com cara de quem subiu atrás de água, acertei? Todo mundo da Paraíso anda com essa cara seca ultimamente.
 
-Ele para diante de uma escada de serviço atrás de uma porta pintada com um rato segurando uma chave — o símbolo dos Toupeiras. Os olhos dele correm rápido demais pela sua mochila, medindo o peso do cantil e o que você carrega no cinto. Lá de cima já desce um rumor abafado de vozes e cheiro de fritura.
+Ele para diante de uma porta trancada pintada com um rato segurando uma chave — o símbolo dos Toupeiras — e bate o molho três vezes no cano ao lado, pausa, três vezes de novo. — Nosso toque nas galerias, caso um dia precise chamar a gente. — Atrás da porta sobe a escada de serviço para o Viaduto, de onde já desce um rumor abafado de vozes e cheiro de fritura. Ao lado, um poço estreito de ventilação com degraus de ferro corroídos sobe no escuro até a mesma boca.
 
-— Seguinte: essa escada te bota na boca do Viaduto das Almas sem pegar fila nem saqueador. De graça? Ô, nem a chuva cai de graça, e quando cai ainda queima. Me dá uma carga ou uma ração, ou me deve um favor se a gente se esbarrar nas galerias lá pra frente. Fechou?
+— Seguinte: essa escada limpa te bota na boca do Viaduto das Almas sem pegar fila nem saqueador. De graça? Ô, nem a chuva cai de graça, e quando cai ainda queima. Me dá uma carga ou uma ração, ou me deve um favor nas galerias lá pra frente. Se não quiser trato nenhum, boa sorte ralando o couro naquele poço podre ali do lado.
 
 {{codeword +MOSCA}}
 
 Você sabe que gente como Mosca vende informação para quem paga melhor — inclusive para quem veste azul. Mas também sabe que ele conhece cada bueiro debaixo dessa cidade.
 
-? Pagar 1 carga a Mosca e subir para a Feira do Viaduto -> [[feira_entrada]] {requires: cargas>=1} {effects: cargas -1; rep toupeiras +1}
-? Dar 1 comida a Mosca e subir para a Feira do Viaduto -> [[feira_entrada]] {requires: comida>=1} {effects: comida -1; rep toupeiras +1}
-? Aceitar ficar devendo um favor a Mosca e subir para a Feira -> [[feira_entrada]] {effects: rep toupeiras -1}
+? Pagar 1 carga a Mosca e subir pela escada de serviço até a Feira -> [[feira_entrada]] {requires: cargas>=1} {effects: cargas -1; rep toupeiras +1}
+? Dar 1 comida a Mosca pela passagem até a Feira -> [[feira_entrada]] {requires: comida>=1} {effects: comida -1; rep toupeiras +1}
+? Aceitar ficar devendo um favor a Mosca e subir pela escada -> [[feira_entrada]] {effects: rep toupeiras -1}
+? Recusar o acordo e escalar sozinh{o|a} o poço de ventilação enferrujado até o Viaduto -> [[feira_entrada]] {effects: vigor -2}

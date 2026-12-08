@@ -14,7 +14,8 @@ O chiado do alto-falante estala mais forte, interrompido por um bipe agudo. Algu
 
 ? Entrar pelo saguão e encarar quem estiver bloqueando a escada interna -> [[torre_saguao]]
 ? Subir pela escada de incêndio externa, aguentando o vento e o esforço -> [[torre_cobertura]] {effects: vigor -2}
-? Deixar a Torre para trás e descer de volta às galerias -> [[su_galeria_principal]] {effects: agua -1}
+? Deixar a Torre para trás e descer por uma boca de galeria na avenida -> [[su_galeria_principal]] {effects: agua -1}
+? Ignorar o transmissor e seguir pela Espinha em direção à Comporta -> [[ce_saida_centro]] {effects: vigor -1}
 
 @node torre_saguao
 @act 2
@@ -47,7 +48,7 @@ Ela aponta para o mastro torto na beirada da laje, sem parapeito. O chiado do r�
 
 ? Ir até a beirada da laje firmar a antena sob o vento -> [[torre_antena]]
 ? Entregar duas cargas para o amplificador reserva de Faísca -> [[torre_radio_arca]] {requires: cargas>=2} {effects: cargas -2}
-? Recusar o risco da beirada, mas ficar ouvindo o boletim que ela já gravou -> [[torre_radio_ultima_hora]] {effects: agua -1}
+? Recusar o risco da beirada, dividir um gole do cantil e ficar para ouvir o boletim ao vivo dela -> [[torre_radio_ultima_hora]] {effects: agua -1}
 
 @node torre_antena
 @act 2
@@ -127,9 +128,10 @@ Você se despede de Faísca na porta de ferro da cobertura. Ela acena com o fone
 
 Do alto da última passarela externa, antes de tocar o asfalto rachado da avenida, você para um instante e olha para o norte. Além dos bairros apagados, a linha branca e fria dos holofotes da Comporta corta a neblina seca. Dá quase para imaginar o zumbido dos geradores do Consórcio e o barulho de galões vazios batendo uns nos outros.
 
-O caminho a partir daqui é reto, mas nada perto da Guarda Azul é barato. Pela avenida principal, a caminhada é limpa e livre de entulho, levando o resto da noite até a fila diante do portão de arame. Pelos fundos dos galpões desabados que ladeiam a antiga linha férrea, você economiza tempo precioso e chega antes da troca de turno, mas o chão é um emaranhado escuro de arame farpado, vidro quebrado e ferro retorcido.
+O caminho a partir daqui é reto, mas nada perto da Guarda Azul é barato. Pela avenida principal, a caminhada é limpa e livre de entulho, levando você até a guarita avançada que fecha a saída do Centro. Pelos fundos dos galpões desabados que ladeiam a antiga linha férrea, você contorna o bloqueio externo direto até os muros da Comporta, mas o chão é um emaranhado escuro de arame farpado, vidro quebrado e ferro retorcido. E, se tiver um rádio sintonizado na frequência certa, dá para acompanhar a troca de ronda e escorregar pela avenida sem encarar a guarita.
 
 Você ajeita as alças da mochila nos ombros e escolhe por onde chegar à Comporta.
 
-? Seguir pela avenida principal até a fila da Comporta, gastando o resto do dia -> [[comporta_chegada]] {effects: endday}
-? Cortar pelos fundos dos galpões desabados, economizando tempo à custa de cortes e cansaço -> [[comporta_chegada]] {effects: vigor -2}
+? Seguir pela avenida principal até a guarita avançada do Centro -> [[ce_saida_centro]]
+? Cortar direto pelos fundos dos galpões desabados até os muros da Comporta -> [[comporta_chegada]] {effects: vigor -2}
+? Sintonizar o rádio de bolso na troca de turno da Guarda e chegar aos muros da Comporta sem arranhões -> [[comporta_chegada]] {requires: item:radio_de_bolso}

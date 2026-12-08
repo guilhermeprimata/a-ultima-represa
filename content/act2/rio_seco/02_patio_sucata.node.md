@@ -7,17 +7,17 @@ Os Cães de Lata amarram seus pulsos com fio de cobre desencapado. Dói, mas nã
 
 Do lado de dentro, o ar muda de repente. A poeira fina do leito seco dá lugar ao cheiro pesado de graxa queimada, óleo diesel e ozônio de maçarico. Clarões azulados de solda piscam sob tendas de lona remendada, e três motores diferentes giram em marcha lenta ao mesmo tempo, como uma música grave que vibra na sola dos pés.
 
-Um sucateiro magro, com um dente de prata e luvas de couro rasgadas, abre sua mochila sem pedir licença e pesca uma pilha. {{cargas -1}}
+Um sucateiro magro, com um dente de prata e luvas de couro rasgadas, vasculha sua mochila sem pedir licença e embolsa a primeira pilha que encontra no fundo. {{cargas -1}}
 
-— Rato de túnel — resmunga ele, cheirando a alça da mochila. — Ainda cheira a mofo da Linha Morta. Vamos ver se serve pra carregar bateria ou pra dar de comer pros cachorros.
+— Rato de túnel — resmunga ele, cheirando a alça da mochila. — Ainda cheira a mofo de metrô. Vamos ver se serve pra carregar bateria ou pra dar de comer pros cachorros.
 
-O outro guarda, mais largo, empurra seu ombro na direção de um estrado feito de chassis de ônibus no centro do pátio. Ao lado dele, o nó do fio de cobre no seu pulso está frouxo o bastante para você soltar uma das mãos se quiser arriscar uma briga agora mesmo.
+O outro guarda, mais largo, empurra seu ombro na direção de um estrado feito de chassis de ônibus no centro do pátio, conferindo com desdém se você carrega algum salvo-conduto da Feira no casaco. Ao lado dele, o nó do fio de cobre no seu pulso está frouxo o bastante para você soltar uma das mãos se quiser arriscar uma briga agora mesmo.
 
 O que você faz?
 
-? Diz que entende de filtros e motores e exige falar com Boca-de-Ferro -> [[rs_boca_de_ferro]]
-? Puxa o mapa da Vó com os dentes e oferece notícias frescas da Feira -> [[rs_boca_de_ferro]] {effects: rep caes +1}
-? Solta a mão do fio de cobre e ataca o sucateiro mais próximo -> [[rs_briga_patio]]
+? Aceita a revista de cabeça baixa, diz que entende de filtros e motores e pede para falar com Boca-de-Ferro -> [[rs_boca_de_ferro]] {effects: rep caes -1}
+? Mostra o sino de giz riscado pela Juíza no punho da jaqueta e exige tratamento de quem vem em paz da Feira -> [[rs_boca_de_ferro]] {requires: codeword:SINO} {effects: rep caes +1; cargas +1}
+? Solta a mão do fio de cobre e ataca o sucateiro mais próximo para ganhar respeito na roda -> [[rs_briga_patio]]
 
 @node rs_briga_patio
 @act 2
@@ -51,13 +51,13 @@ Para onde você vai?
 
 ? Vai direto ao estrado falar com Boca-de-Ferro -> [[rs_boca_de_ferro]]
 ? Aproxima-se da garagem de lona para conversar com quem está sob o caminhão -> [[rs_lua_oficina]]
-? Aproveita a distração da fila e sai pela alça leste rumo ao Centro -> [[ce_de_rio_seco]]
+? Aproveita a distração da fila e sai pela alça oeste rumo ao Centro -> [[ce_de_rio_seco]]
 
 @node rs_boca_de_ferro
 @act 2
 @illustration ill_12_boca_de_ferro half-top
 
-Sebastião Ferro não se levanta quando você se aproxima do estrado. Ele termina de servir a última caneca da fila, fecha o tambor com cadeado e só então ergue os olhos. Tem cinquenta anos, ombros de quem segurou volante pesado a vida inteira e uma mandíbula de aço fosco rebitada com seis parafusos onde deveria haver osso.
+Sebastião Ferro não se levanta quando você chega diante do estrado — e faz um gesto seco para os vigias cortarem o fio de cobre caso seus pulsos ainda estejam presos. Ele termina de servir a última caneca da fila, fecha o tambor com cadeado e só então ergue os olhos. Tem cinquenta anos, ombros de quem segurou volante pesado a vida inteira e uma mandíbula de aço fosco rebitada com seis parafusos onde deveria haver osso.
 
 Ele bate a unha do polegar no metal do queixo — *tique, tique* — enquanto mede você de cima a baixo. Entre os dedos da outra mão, gira uma ficha de plástico azul roubada do Consórcio.
 
@@ -69,7 +69,7 @@ Você confirma. Ele não pergunta o motivo; na Caldeira, todo mundo quer a mesma
 
 Ele aponta com o queixo para a garagem de lona onde o motor ronca grave.
 
-— Mas diesel custa caro. E o Pátio tem sede. Amanhã cedo passa um caminhão-pipa do Consórcio pela alça da Marginal. Dois guardas azuis na escolta. Você ajuda meus homens a tomar o tanque. Em troca, o Javali leva você até a Comporta. Minha palavra. Nunca minto.
+— Mas diesel custa caro. E o Pátio tem sede. Dentro de poucas horas, na troca de turno, passa um caminhão-pipa do Consórcio pela alça da Marginal. Dois guardas azuis na escolta. Você ajuda meus homens a tomar o tanque. Em troca, o Javali leva você até a Comporta. Minha palavra. Nunca minto.
 
 Os Cães em volta param de soldar para ouvir sua resposta.
 
@@ -91,7 +91,7 @@ Ela gira uma chave inglesa no indicador e mede você com um sorriso torto.
 
 Ela se levanta, limpa as mãos num estopão encardido e olha de relance para o estrado de Boca-de-Ferro. O deboche some por meio segundo.
 
-— Meu pai não te contou a outra metade do negócio, contou? — pergunta baixo. — Amanhã à noite chega o Tito Brasa, chefe dos sucateiros do Rodoanel. Traz dez tambores de diesel. E o velho prometeu me entregar pra ele como esposa. Moeda de troca, igual pneu recauchutado.
+— Meu pai oferece sempre o mesmo trato pra quem quer a Represa: ajudar o Pátio a tomar um caminhão-pipa do Consórcio na Marginal, em troca do Javali até a Comporta. Só que ele não contou a outra metade do negócio, contou? — pergunta baixo. — Amanhã à noite chega o Tito Brasa, chefe dos sucateiros do Rodoanel. Traz dez tambores de diesel. E o velho prometeu me entregar pra ele como esposa. Moeda de troca, igual pneu recauchutado.
 
 Ela encosta a chave inglesa no ombro e sustenta o seu olhar.
 
@@ -100,9 +100,9 @@ Ela encosta a chave inglesa no ombro e sustenta o seu olhar.
 O que você decide?
 
 ? Promete ajudar Lua e decide encarar Boca-de-Ferro agora mesmo -> [[rs_noiva_confronto]] {effects: codeword +LUA}
-? Topa fugir com Lua na moto dela esta noite, antes do assalto -> [[rs_noiva_fuga]] {effects: codeword +LUA; companion +lua; rep caes -2}
+? Topa fugir com Lua na moto dela esta noite, antes que o acordo do Rodoanel feche -> [[rs_noiva_fuga]] {effects: rep caes -2}
 ? Diz que primeiro precisa do caminhão-pipa e chama Lua para o assalto -> [[rs_plano_pipa]] {effects: codeword +LUA; companion +lua}
-? Recusa se meter em assunto de família e volta ao estrado de Boca-de-Ferro -> [[rs_boca_de_ferro]]
+? Recusa se meter em assunto de família e vai até o estrado falar com Boca-de-Ferro -> [[rs_boca_de_ferro]]
 
 @node rs_noiva_confronto
 @act 2
@@ -122,7 +122,7 @@ Três homens armados dos Cães de Lata descem das pilhas de carros e dão um pas
 O que você faz?
 
 ? Lembra que ele divide a água igual pra todos e diz que gente não se vende -> [[rs_plano_pipa]] {requires: rep:caes>=1} {effects: companion +lua; rep caes +1; agua +1}
-? Propõe uma troca: você e Lua tomam o caminhão-pipa inteiro para pagar a multa a Tito Brasa -> [[rs_plano_pipa]] {effects: companion +lua; rep caes +1}
+? Propõe uma troca: você e Lua tomam o caminhão-pipa inteiro para pagar a multa a Tito Brasa -> [[rs_plano_pipa]] {effects: companion +lua}
 ? Saca sua arma diante dos quarenta Cães de Lata para abrir caminho à força -> [[rs_morte_boca]]
 
 @node rs_noiva_fuga
@@ -134,7 +134,7 @@ Vocês esperam a troca de guarda das duas da manhã, quando os geradores grandes
 
 Um holofote acende no alto da muralha de carros e varre a poeira. Gritos explodem atrás de vocês e dois tiros de escopeta levantam faísca no concreto da rampa. Lua joga a moto para dentro do leito do Rio Seco sem ligar o farol, guiando só pelo brilho opaco da lua filtrada pela fumaça. O vento quente chicoteia seu rosto enquanto os faróis dos perseguidores ficam pequenos e perdidos lá atrás.
 
-Só ao amanhecer ela corta o motor sob um viaduto rachado, já perto das cercas externas da Comporta. O calor volta devagar. Vocês dividem o que têm no silêncio da poeira que assenta. {{endday}}
+Só ao amanhecer ela corta o motor sob um viaduto rachado, já perto das cercas externas da Comporta. O calor volta devagar. Vocês dividem o que têm no silêncio da poeira que assenta. Um chiado fino escapa do radinho amassado preso no cinto dela — a frequência da Torre lá na Espinha. {{codeword +LUA; companion +lua; endday}}
 
 — Meu pai nunca vai perdoar isso — diz Lua, limpando o óleo da testa com o dorso da mão e sorrindo de canto. — Mas eu tô livre. E conheço os pontos cegos da Guarda Azul. Pra onde a gente vai?
 
@@ -142,7 +142,7 @@ O que você faz?
 
 ? Segue direto com Lua até os muros e filas da Comporta -> [[comporta_chegada]]
 ? Desce por uma galeria pluvial próxima para evitar os batedores dos Cães -> [[su_de_rio_seco]]
-? Sobe a avenida dos arranha-céus atrás do sinal de rádio que Lua capta no bolso -> [[torre_inicio]]
+? Sobe a avenida dos arranha-céus atrás do sinal de rádio que chia no cinto de Lua -> [[torre_inicio]]
 
 @node rs_saida_tensa
 @act 2
@@ -159,5 +159,5 @@ O que você faz?
 
 ? Entrega 1 porção de água pelo salvo-conduto e sobe a alça rumo ao Centro -> [[ce_de_rio_seco]] {requires: agua>=1} {effects: agua -1}
 ? Paga 2 cargas aos vigias para sair direto pela galeria subterrânea -> [[su_de_rio_seco]] {requires: cargas>=2} {effects: cargas -2}
-? Empurra o guarda da tranca e dispara pela vala lateral sem pagar nada -> [[rs_fuga_vala]]
+? Empurra o guarda da tranca e dispara pela alça do Centro debaixo de pedradas e tiros de aviso -> [[ce_de_rio_seco]] {effects: vigor -2; rep caes -1}
 ? Volta atrás e aceita ajudar os Cães de Lata no assalto ao caminhão-pipa -> [[rs_plano_pipa]]

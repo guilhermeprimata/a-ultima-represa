@@ -31,7 +31,7 @@ Um murmúrio baixo corre pelos bancos. O cheiro de borracha queimada sobe dos br
 
 — Nosso irmãozinho Lucas roubou meio copo do racionamento. Não vai apanhar. Aqui não tem chicote, não senhor. Vai passar pelo batismo de sede: três dias de jejum na cela da cripta, sem uma gota, pra lembrar o preço da água.
 
-O garoto solta um soluço seco e quase cai. Uma mulher no segundo banco cobre a boca com um trapo, chorando sem fazer barulho. Abdias desce do púlpito com a calma de quem acabou um expediente comum e, ao passar pelo corredor central, bate o olho no seu cantil e na sua mochila de buscador{o|a}. Ele diminui o passo e faz um gesto curto com o queixo para os fundos da nave.
+O garoto solta um soluço seco e quase cai. Uma mulher no segundo banco cobre a boca com um trapo, chorando sem fazer barulho. Abdias desce do púlpito com a calma de quem acabou um expediente comum e, ao passar pelo corredor central, bate o olho no seu cantil e na sua mochila de buscad{or|ora}. Ele diminui o passo e faz um gesto curto com o queixo para os fundos da nave.
 
 O que você faz?
 
@@ -44,7 +44,7 @@ O que você faz?
 
 Você encosta na coluna de pedra ao lado da acólita. De perto, o cheiro de borracha queimada e suor frio é mais forte. Ela dá um passo para trás, apertando o incensário contra o peito, e as cicatrizes nas costas das mãos ficam brancas sob a força dos dedos.
 
-— Não devia falar com gente de fora — ela sussurra, olhando para os zeladores perto do altar. — Não devia, o Pastor disse que quem pergunta demais seca por dentro. — Ela respira curto, olha de novo para o garoto trêmulo na pia batismal e a voz muda de tom. — Mas o Lucas não aguenta três dias. Ele já tá com a língua preta. Eu sou Irmã Cândida. Você tem água nesse cantil, não tem?
+— Não devia falar com gente de fora — ela sussurra, olhando para os zeladores perto do altar. — Não devia, o Pastor disse que quem pergunta demais seca por dentro. — Ela respira curto, olha de novo para o garoto trêmulo na pia batismal e a voz muda de tom. — Mas o Lucas não aguenta três dias de jejum na cripta. Ele já tá com a língua preta. Eu sou Irmã Cândida. Você tem água nesse cantil, não tem?
 
 Ela não espera a resposta. Inclina a cabeça para fingir que reza enquanto fala baixo.
 
@@ -69,7 +69,7 @@ Os fiéis se viram devagar, olhos fundos nos rostos magros, sem saber se olham p
 
 — Escuta o que eu vou te dizer — ele fala, a voz suave de rádio AM contrastando com o clique dos zeladores destravando as trancas das portas laterais. — A cidade lá fora tá cheia de ladrão de fé e de gente que não suporta o jejum. Levem {o|a} forasteir{o|a} daqui antes que contamine a casa. {{rep igreja -2}}
 
-Um dos zeladores larga o garoto nas mãos de Irmã Cândida, que o puxa depressa para trás da coluna mais próxima, e avança contra você girando um cano de ferro enrolado em fita isolante. Os bancos rangem na pedra fria enquanto os fiéis abrem espaço, sem coragem de se meter.
+Um dos zeladores larga o garoto nas mãos da acólita de mãos marcadas, que o empurra depressa para a saída lateral e aponta, antes de se esconder atrás do altar, para a ponta de um anel de ferro que aparece sob a franja do tapete — sinal claro do que Abdias esconde ali. O zelador avança contra você girando um cano de ferro enrolado em fita isolante, enquanto os bancos rangem na pedra fria e os fiéis abrem espaço sem coragem de se meter.
 
 @combat ZELADOR DA CATEDRAL per=8 vig=9 dmg=2 win=[[ce_cisternas_descoberta]] flee=[[ce_biblioteca_entrada]] fleecost=2
 
@@ -84,12 +84,29 @@ O cheiro de mofo, pedra úmida e urina sobe do cubículo. O garoto está encolhi
 
 Vocês dobram o tapete pesado atrás do altar. Ali está o anel de ferro embutido na pedra. Quando você puxa a tampa, as dobradiças enferrujadas soltam um rangido agudo que ecoa até o teto alto da Catedral. Do corredor da sacristia, passos pesados param de repente. Uma lanterna varre as colunas de pedra em direção ao altar.
 
-@test luck pass=[[ce_cisternas_descoberta]] fail=[[ce_batismo_luta]]
+@test luck pass=[[ce_cisternas_descoberta]] fail=[[ce_altar_emboscada]]
+
+@node ce_altar_emboscada
+@act 2
+
+O foco duro da lanterna trava em cima de vocês dois bem quando a tampa de ferro levanta dois dedos do piso de pedra. O silêncio noturno da nave vazia desmancha-se de uma vez. Um zelador de braçadeira branca sai do corredor da sacristia com passadas largas, o rosto retorcido de raiva ao ver o tapete dobrado atrás do altar e a cela vazia de Lucas lá no fundo.
+
+— Ladrão de altar! — rosna ele, baixo demais para acordar o bairro inteiro, mas alto o bastante para fazer a nave inteira ecoar. — E você, Cândida? Depois de tudo que o Pastor fez por essas mãos podres? {{rep igreja -2}}
+
+Ele pousa a lanterna no degrau de mármore, lançando sombras gigantes contra os vitrais estourados, e saca da cintura um cano de ferro grosso enrolado em fita isolante. O cheiro frio de borracha queimada dos braseiros apagados mistura-se ao suor nervoso do escuro.
+
+Cândida não recua. Ela firma os pés atrás do púlpito, segura a tampa semiaberta com as duas mãos cheias de cicatrizes e olha para você sem tremer.
+
+— Derruba ele antes que chame os outros da vigília! — pede, a voz cortante. — Se a gente descer agora, ninguém lá em cima vai poder esconder o que tem debaixo desse chão.
+
+Você firma a bota na pedra fria e fecha a guarda diante do altar. Se precisar recuar para a rua, a porta lateral ainda dá acesso à praça da Biblioteca.
+
+@combat ZELADOR DA VIGILIA per=8 vig=9 dmg=2 win=[[ce_cisternas_descoberta]] flee=[[ce_biblioteca_entrada]] fleecost=2
 
 @node ce_cisternas_descoberta
 @act 2
 
-A tampa de ferro abre e o cheiro que sobe do porão não é de mofo nem de incenso de borracha. É cheiro de água limpa, fria, guardada no escuro. Você desce a escada de marinheiro com Cândida logo atrás e acende a lanterna.
+A tampa de ferro abre e o cheiro que sobe do porão não é de mofo nem de incenso de borracha. É cheiro de água limpa, fria, guardada no escuro. A acólita — Irmã Cândida, ela sussurra ao puxar a folha pesada por cima de vocês — desce a escada de marinheiro logo atrás enquanto você acende a lanterna.
 
 Sob o altar da Catedral Seca há três cisternas cilíndricas de aço galvanizado, ligadas por registros novos. Você bate na lateral da primeira: som cheio, pesado. Abre a torneira de latão por dois segundos e um fio transparente, quase azulado sob o foco da luz, cai na concha da sua mão. Água para meses.
 
@@ -99,15 +116,15 @@ Cândida se encosta na parede de tijolo e olha para as próprias cicatrizes nas 
 
 Você enche o cantil até a boca. Sobre um caixote seco ao lado dos registros, encontra uma pasta de plástico com o selo da gota azul do Consórcio: cartas de acordo mantendo a Igreja livre de batidas da Guarda Azul e, dentro de um envelope, um **Passe da Comporta** assinado e plastificado. {{codeword +CISTERNA; codeword +CANDIDA; agua +2; item +passe_da_comporta; codeword +PASSE}}
 
-Lá em cima, vozes agitadas começam a se juntar na nave. Cândida olha para você, segurando a barra de ferro que tirou da parede.
+Lá em cima, vozes agitadas começam a se juntar na nave. Cândida segura a barra de ferro que tirou da parede e fica ao seu lado.
 
-— Se a gente abrir esse alçapão pra nave inteira agora, acabou o reinado do Abdias. E eu não fico mais aqui. Vou com você até a Represa, se me aceitar.
+— Se a gente abrir esse alçapão pra nave inteira agora, acabou o reinado do Abdias. E eu não fico mais aqui. Vou com você até a Represa. {{companion +candida}}
 
 O que você faz?
 
-? Abre o alçapão diante dos fiéis, derruba Abdias e parte com Cândida rumo à Comporta -> [[ce_saida_centro]] {effects: rep igreja +2; companion +candida}
-? Fecha a tampa em silêncio e sai pelos fundos com Cândida até a Biblioteca do Silêncio -> [[ce_biblioteca_entrada]] {effects: companion +candida}
-? Desce pela passagem de escoamento nos fundos da cripta com Cândida rumo ao Subterrâneo -> [[su_de_centro]] {effects: companion +candida}
+? Abre o alçapão diante dos fiéis, derruba Abdias e parte com Cândida rumo à Comporta -> [[ce_saida_centro]] {effects: rep igreja +2}
+? Fecha a tampa em silêncio e sai pelos fundos com Cândida até a Biblioteca do Silêncio -> [[ce_biblioteca_entrada]]
+? Desce pela passagem de escoamento nos fundos da cripta com Cândida rumo ao Subterrâneo -> [[su_de_centro]]
 
 @node ce_abdias_acordo
 @act 2
@@ -118,20 +135,21 @@ Pastor Abdias conduz você por uma porta baixa atrás do altar, longe dos olhos 
 
 Ele abre a gaveta da escrivaninha e tira um cartão plastificado com uma gota azul estampada: um **Passe da Comporta**.
 
-— Eu mantenho a ordem neste bairro e a Guarda Azul me deixa em paz. Troca justa. Posso te dar este passe, já que eu tenho outro. Mas tudo tem preço, irmã{o|a}. Três cargas na mesa, agora. Ou então uma informação que vale o mesmo: dizem que a velha da Biblioteca guarda plantas antigas debaixo das estantes. Me diz onde fica a entrada do arquivo dela e o passe é seu de graça.
+— Eu mantenho a ordem neste bairro e a Guarda Azul me deixa em paz. Troca justa. Posso te dar este passe, já que eu tenho outro. Mas tudo tem preço, {irmão|irmã}. Três cargas na mesa, agora. Ou então uma informação que vale o mesmo: dizem que a velha da Biblioteca guarda plantas antigas debaixo das estantes. Se você já esteve lá e me disser onde fica a entrada do arquivo dela, o passe é seu de graça.
 
 Ele apoia os cotovelos na mesa e sorri com a calma de quem sempre vence. Do lado de fora da porta, você ouve dois zeladores conversando baixo.
 
 O que você faz?
 
 ? Paga 3 cargas pelo Passe da Comporta e vai embora sem olhar para trás -> [[ce_saida_centro]] {requires: cargas>=3} {effects: cargas -3; item +passe_da_comporta; codeword +PASSE; rep igreja +1}
-? Entrega o segredo do subsolo da Biblioteca em troca do Passe da Comporta -> [[ce_saida_centro]] {effects: item +passe_da_comporta; codeword +PASSE; rep igreja +1; estrela -1}
+? Entrega o segredo do subsolo da Biblioteca em troca do Passe da Comporta -> [[ce_saida_centro]] {requires: codeword:PLANTA} {effects: item +passe_da_comporta; codeword +PASSE; rep igreja +1; estrela -1}
 ? Pede um minuto, finge sair e se esgueira para a sacristia assim que ele volta à nave -> [[ce_sacristia]]
+? Recusa o preço de Abdias e sai da Catedral rumo à Biblioteca do Silêncio -> [[ce_biblioteca_entrada]]
 
 @node ce_sacristia
 @act 2
 
-Você desliza pela porta entreaberta da sacristia enquanto o coro arrastado dos fiéis abafa o ruído dos seus passos. A sala estreita tem teto baixo e cheira a cera derretida, incenso de borracha queimada e papel mofado. Sobre uma mesa longa de madeira escura há batinas dobradas, pilhas de folhetos rabiscados a carvão e um baú de ferro entupido de livros confiscados — entre eles, bem por cima, um volume grosso de capa verde costurado com linha de pesca.
+Você desliza pela porta entreaberta da sacristia enquanto o coro arrastado dos fiéis abafa o ruído dos seus passos. A sala estreita tem teto baixo e cheira a cera derretida, incenso de borracha queimada e papel mofado. Sobre uma mesa longa de madeira escura há batinas dobradas, pilhas de folhetos rabiscados a carvão e um baú de ferro entupido de livros confiscados — entre eles, bem por cima, um volume grosso de capa verde com o carimbo apagado da Biblioteca Municipal, costurado com linha de pesca.
 
 Você coloca o livro de capa verde no fundo da mochila sem fazer barulho, mas é a escrivaninha no canto que segura o seu olhar. A gaveta central está trancada por um cadeado pequeno de latão, marcado no metal com o selo da gota azul. Qualquer papel do Consórcio guardado dentro da Catedral Seca vale mais do que cargas.
 
@@ -146,7 +164,7 @@ O cadeado estala no último segundo, quase rasgando a ponta dos seus dedos. Voc�
 
 A porta da sacristia se abre quando você já está com uma perna sobre o peitoril da janela. Um zelador de braçadeira branca grita atrás de você e arremessa um castiçal pesado que bate no batente de pedra, soltando lascas cinzentas. Você se joga no pátio de terra batida, rola sobre o ombro para amortecer a queda e dispara pelo beco estreito entre os muros altos antes que consigam dar a volta pela nave.
 
-A dois quarteirões dali, já longe do cheiro de borracha queimada e do silêncio pesado da igreja, você para encostad{o|a} num poste torto para recuperar o fôlego e estancar o arranhão no ombro. O vento da Espinha seca o suor da testa e traz o chiado metálico de um rádio lá do alto. Agora você tem o passe no bolso, o segredo das cisternas na cabeça e o livro confiscado na mochila.
+A dois quarteirões dali, já longe do cheiro de borracha queimada e do silêncio pesado da igreja, você para encostad{o|a} num poste torto para recuperar o fôlego e estancar o arranhão no ombro com a barra da camisa. O vento da Espinha seca o suor da testa e traz o chiado metálico de um rádio vindo lá do alto dos arranha-céus. Agora você tem o passe no bolso, o segredo das cisternas na cabeça e o livro confiscado guardado no fundo da mochila.
 
 Para onde você segue?
 

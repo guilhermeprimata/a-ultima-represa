@@ -22,13 +22,13 @@ O que você faz?
 @node rs_de_centro
 @act 2
 
-Os degraus de concreto que ligam o centro velho à barranca do rio estão partidos ao meio por raízes secas. Assim que você larga para trás as ruas estreitas e o cheiro de borracha queimada das igrejas, o vento aberto bate no rosto com gosto de poeira e ferro velho.
+A alça de concreto que desce do Centro até a barranca do rio termina em degraus partidos ao meio por raízes secas. Assim que você larga para trás as ruas estreitas, o eco das torres mortas e o cheiro distante de borracha queimada, o vento aberto bate no rosto com gosto de poeira e ferro velho.
 
-O Rio Seco se abre lá embaixo como uma cicatriz larga demais para o tamanho da cidade. O calor do entardecer ainda vibra sobre as placas de lama dura, distorcendo a silhueta dos carros tombados e das chapas de zinco presas nos pilares da Marginal. Ao longe, um ronco de motor sobe, engasga e volta a rugir, abafado pelo concreto.
+O Rio Seco se abre lá embaixo como uma cicatriz larga demais para o tamanho da cidade. O calor que sobe das placas de lama dura ainda vibra no ar, distorcendo a silhueta dos carros tombados e das chapas de zinco presas nos pilares da Marginal. Ao longe, um ronco de motor sobe, engasga e volta a rugir, abafado pelo concreto.
 
-No horizonte, um banco de nuvens baixas avança rápido, com a barriga cor de cobre sujo. Não é nuvem de fim de tarde comum. O cheiro azedo no ar confirma antes mesmo da primeira rajada de vento: vem chuva, e na Caldeira ninguém reza por água do céu.
+No horizonte, um banco de nuvens baixas avança rápido, com a barriga cor de cobre sujo. Não é nuvem comum. O cheiro azedo no ar confirma antes mesmo da primeira rajada de vento: vem chuva, e na Caldeira ninguém reza por água do céu.
 
-Você precisa escolher abrigo ou passagem antes que a luz morra de vez. Entre as carcaças no fundo do leito há cascos de lata onde se enfiar, mas o terreno é exposto. Os pilares da Marginal oferecem teto de concreto, embora sejam caminho certo das patrulhas dos Cães de Lata. E, atrás de você, a avenida dos arranha-céus ainda exibe a pequena luz vermelha de um transmissor teimoso no alto da Espinha.
+Você precisa escolher abrigo ou passagem antes que o temporal feche o céu de vez. Entre as carcaças no fundo do leito há cascos de lata onde se enfiar, mas o terreno é exposto. Os pilares da Marginal oferecem teto de concreto, embora sejam caminho certo das patrulhas dos Cães de Lata. E, atrás de você, a avenida dos arranha-céus ainda exibe a pequena luz vermelha de um transmissor teimoso no alto da Espinha.
 
 Por onde você segue?
 
@@ -39,7 +39,7 @@ Por onde você segue?
 @node rs_de_subterraneo
 @act 2
 
-A grade da galeria pluvial cede com um gemido de ferrugem que faz você prender a respiração. Quando passa para o lado de fora, a luz cor de laranja do fim da tarde fere seus olhos acostumados ao breu dos túneis, e o calor seco bate na pele como bafo de forno aberto. O ar parado lá de baixo fica para trás, substituído por um vento ralo que arrasta poeira fina direto para dentro da gola.
+No fim da rampa de concreto, a grade da galeria pluvial cede com um gemido de ferrugem que faz você prender a respiração. Quando passa para o lado de fora, a luz cor de laranja do fim da tarde fere seus olhos acostumados ao breu dos túneis, e o calor seco bate na pele como bafo de forno aberto. O ar parado lá de baixo fica para trás, substituído por um vento ralo que arrasta poeira fina direto para dentro da gola.
 
 Você está na margem rasa do Rio Seco. O chão é uma crosta de lama cinzenta e rachada que afunda dois dedos sob o peso da bota. Adiante, o leito largo está semeado de carcaças de carros sem vidro, tambores amassados e o casco inclinado de um rebocador de ferro com a proa enterrada na poeira. Os pilares gigantes da Marginal projetam sombras compridas sobre a calha seca, e do norte vem o ronco distante de motores sendo testados sem silenciador.
 
@@ -97,7 +97,7 @@ O que você faz?
 
 O céu rasga em água cor de sangue velho.
 
-As gotas batem no metal das carcaças com um chiado contínuo, levantando uma névoa azeda que arde nos olhos e raspa o fundo da garganta. Você corre curvado sob a mochila, desviando de poças que borbulham na poeira seca. Um pingo acerta a pele descoberta do seu pescoço e morde como brasa viva.
+As gotas batem no metal das carcaças com um chiado contínuo, levantando uma névoa azeda que arde nos olhos e raspa o fundo da garganta. Você corre curvad{o|a} sob a mochila, desviando de poças que borbulham na poeira seca. Um pingo acerta a pele descoberta do seu pescoço e morde como brasa viva.
 
 A visibilidade cai para cinco metros. O ronco dos motores some engolido pelo tamborilar furioso da chuva nas chapas de zinco. Você precisa de um vão estanque agora — uma cabine inteira, um capô cuja borracha ainda vede, qualquer teto que não goteje ácido direto na sua nuca.
 
@@ -114,7 +114,7 @@ O temporal dura duas horas compridas, batendo na chapa como pedregulho. Quando a
 
 Ao amanhecer, antes mesmo de você se arrastar para fora, pneus largos esmagam a crosta seca a dois metros da sua cabeça. Um jipe sem portas, todo soldado com grades de ferro e calotas dentadas no para-choque, para com o motor em marcha lenta. O cheiro de diesel cru invade o abrigo e faz seus olhos lacrimejarem.
 
-— Sai daí, rato — chama uma voz rouca acima de você, batendo um cano no para-lama do ônibus. — Se tiver vivo, levanta a mão. Se tiver morto, eu fico com a bota e a mochila.
+— Sai daí, rato — chama uma voz rouca acima de você, batendo um cano no para-lama do ônibus. — Se tiver viv{o|a}, levanta a mão. Se tiver mort{o|a}, eu fico com a bota e a mochila.
 
 A névoa ácida ainda paira baixa em volta das carcaças, escondendo parte da lateral esquerda. Você vê as botas do motorista paradas junto à roda dianteira.
 
@@ -122,7 +122,7 @@ O que você faz?
 
 ? Sai devagar com as mãos para cima e pede audiência com Boca-de-Ferro -> [[rs_patio_chegada]]
 ? Rola pelo outro lado do ônibus e foge pela vala de drenagem -> [[rs_fuga_vala]]
-? Veste a máscara de gás e usa a névoa baixa para contornar o jipe rumo ao Pátio -> [[rs_patio_chegada]] {requires: item:mascara_de_gas} {effects: rep caes +1}
+? Veste a máscara de gás, sai firme pela névoa ácida e conquista o respeito da patrulha até o Pátio -> [[rs_patio_chegada]] {requires: item:mascara_de_gas} {effects: rep caes +1}
 
 @node rs_chuva_queimado
 @act 2
@@ -131,12 +131,12 @@ O abrigo que você escolhe sob uma caminhonete virada tem o assoalho roído pela
 
 Quando o temporal finalmente cessa, o amanhecer chega pálido sobre o leito seco. A dois passos da sua mão, uma poça morna e avermelhada brilha dentro de uma calota virada, ainda soltando um fio fino de vapor. O cheiro é químico, parecido com pilha estourada, mas a sede aperta sua garganta como arame torcido.
 
-Minutos depois, faróis amarelos cortam a névoa baixa e o ronco de um motor velho quebra o silêncio da manhã. Um caminhão-guincho dos Cães de Lata para ao lado do seu bloco de concreto, o escapamento tossindo fumaça preta que se mistura ao cheiro ácido do chão. Dois sucateiros saltam da boleia, riem das manchas queimadas na sua camisa e jogam você na caçamba metálica entre radiadores velhos, molas enferrujadas e correntes pesadas. O caminhão arranca aos trancos rumo ao trevo desabado. Na primeira curva fechada, o motorista reduz a marcha sobre o entulho solto.
+Ao longe, faróis amarelos cortam a névoa baixa e o ronco de um motor velho quebra o silêncio da manhã. Um caminhão-guincho dos Cães de Lata avança devagar pelo leito, o escapamento tossindo fumaça preta que se mistura ao cheiro ácido do chão. Em dois minutos eles chegam ao seu bloco de concreto — e você sabe bem como sucateiros tratam quem encontram caíd{o|a} na lama. Ainda resta fôlego para se arrastar até a vala de drenagem antes que os faróis alcancem seu esconderijo, ou para ficar onde está e deixar que levem você até o Pátio.
 
 O que você faz?
 
-? Fica na caçamba e deixa que levem você até o Pátio de Sucata -> [[rs_captura]]
-? Pula da caçamba em movimento na curva e se joga na vala de drenagem -> [[rs_fuga_vala]]
+? Fica atrás do bloco e deixa os sucateiros do guincho levarem você até o Pátio de Sucata -> [[rs_captura]]
+? Arrasta-se para fora do abrigo e corre pela vala de drenagem antes que o guincho chegue -> [[rs_fuga_vala]]
 ? Antes que o guincho chegue, cede à sede e bebe da poça na calota -> [[rs_morte_acido]]
 
 @node rs_fuga_vala

@@ -21,7 +21,7 @@ O que você faz?
 @node ce_de_rio_seco
 @act 2
 
-A poeira grossa do Rio Seco fica para trás quando você sobe a rampa de concreto partido e alcança o asfalto rachado da Espinha. Aqui em cima o vento bate de lado, cortando o suor da testa e fazendo um fio solto bater contra um poste de luz como um metrônomo preguiçoso. Os prédios mortos se fecham sobre a avenida, altos demais, e o chiado distante de um rádio escapa de alguma antena lá no alto, morrendo e voltando a cada rajada.
+A poeira grossa do Rio Seco fica para trás quando você sobe a rampa de concreto partido e alcança o asfalto rachado da Espinha. Atrás de você, sobre a calha do rio, nuvens baixas cor de cobre ainda ameaçam fechar o céu, mas aqui em cima o vento bate de lado, empurrando a névoa para longe, cortando o suor da testa e fazendo um fio solto bater contra um poste de luz como um metrônomo preguiçoso. Os prédios mortos se fecham sobre a avenida, altos demais, e o chiado distante de um rádio escapa de alguma antena lá no alto, morrendo e voltando a cada rajada.
 
 Você respira fundo e limpa a boca com as costas da mão. O sol já inclina para trás das torres, esticando sombras compridas pelo chão. Na esquina seguinte, um cartaz de papelão exibe a mão aberta com a gota — marca da Igreja do Último Dilúvio — apontando para uma praça onde uma igreja neogótica mostra os vitrais estourados. Do outro lado da avenida, uma escadaria larga desce até a porta pesada de um prédio baixo de pedra clara: alguém pintou "SILÊNCIO" em tinta branca descascada sobre o batente.
 
@@ -37,9 +37,9 @@ Para onde você segue?
 @node ce_de_subterraneo
 @act 2
 
-Você empurra a tampa enferrujada do alçapão com o ombro e ela raspa no concreto com um guincho seco. A claridade da tarde entra de uma vez e obriga você a apertar os olhos. O ar aqui em cima é quente e parado, com dois cheiros misturados que não combinam: papel velho guardado no escuro, vindo de um prédio baixo à sua esquerda, e incenso de borracha queimada descendo a rua lá de cima.
+No alto dos degraus de pedra, você empurra a tampa enferrujada do alçapão com o ombro e ela raspa no concreto com um guincho seco. A claridade da tarde entra de uma vez e obriga você a apertar os olhos. O ar aqui em cima é quente e parado, com dois cheiros misturados que não combinam: papel velho guardado no escuro, vindo de um prédio baixo à sua esquerda, e incenso de borracha queimada descendo a rua lá de cima.
 
-Você sai do bueiro e puxa a tampa de volta com o pé, deixando só uma fresta para o caso de precisar descer correndo. Está nos fundos de uma praça seca, cercada pelas torres mortas da Espinha. O vento que passa entre os arranha-céus traz um chiado fino de rádio, alto demais para saber de qual telhado vem.
+Você sai do acesso subterrâneo e puxa a tampa de volta com o pé, deixando só uma fresta para o caso de precisar descer correndo. Está nos fundos de uma praça seca, cercada pelas torres mortas da Espinha. O vento que passa entre os arranha-céus traz um chiado fino de rádio, alto demais para saber de qual telhado vem.
 
 À esquerda, entre colunas de pedra manchadas de fuligem, uma porta de madeira maciça está entreaberta. Uma placa de bronze meio arrancada ainda deixa ler as letras "BIBLIOTECA". À direita, subindo a ladeira curta, uma fila magra de gente de cabeça baixa entra sob os arcos de pedra da Catedral Seca, onde os vitrais quebrados parecem dentes faltando numa boca enorme.
 
@@ -67,6 +67,7 @@ Ele cospe no chão de mármore rachado e espera. Você olha para a viga: há uma
 O que você faz?
 
 ? Paga 1 carga ao batedor para ele escorar a passagem enquanto você recolhe as coisas -> [[ce_espinha_achado]] {requires: cargas>=1} {effects: cargas -1}
+? Mostra o sino de giz da Juíza no punho e lembra que ele ainda vende sucata no Viaduto -> [[ce_espinha_achado]] {requires: codeword:SINO}
 ? Ignora o sujeito e se esgueira sozinh{o|a} sob a viga rachada -> [[ce_espinha_teste]]
 ? Deixa a galeria para lá e segue até a Catedral Seca -> [[ce_catedral_entrada]]
 
@@ -86,7 +87,7 @@ Você precisa sair de baixo dela antes que o resto do mezanino venha abaixo e fe
 @node ce_espinha_achado
 @act 2
 
-Você sai debaixo da viga com os joelhos sujos de cal, um arranhão comprido no antebraço e o coração batendo na garganta. A prancha de madeira range atrás de você, solta uma chuva fina de areia cinza, mas aguenta. O batedor no mezanino solta um assobio curto de respeito contrariado e some pela escada dos fundos sem puxar briga — gente da Espinha sabe escolher batalhas que valem o suor.
+Você sai debaixo da viga com os joelhos sujos de cal, um arranhão comprido no antebraço e o coração batendo na garganta. A estrutura range atrás de você e solta uma chuva fina de areia cinza, mas aguenta o bastante para você ficar de pé. Lá em cima, o batedor no mezanino observa você guardar o espólio, solta um assobio curto e some pela escada dos fundos sem puxar briga — gente da Espinha sabe escolher batalhas que valem o suor.
 
 Você se encosta numa coluna intacta para recuperar o fôlego e ver o que conseguiu. O volume de capa verde é um romance antigo, sem lombada, recosturado com linha de pesca em pontos miúdos e pacientes. Na folha de rosto, uma letra trêmula a caneta preta escreveu um nome de mulher e o carimbo apagado da Biblioteca Municipal. Dentro da caixa amassada junto ao morto, você ainda encontra duas pilhas recarregáveis com carga cheia, embrulhadas em papel-alumínio para não perderem contato. {{item +livro_de_anesia; cargas +2}}
 

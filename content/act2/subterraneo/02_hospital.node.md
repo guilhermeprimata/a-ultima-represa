@@ -21,7 +21,7 @@ Mais adiante no corredor, uma porta metálica marcada com uma cruz desbotada est
 
 ? Entrar no consultório e ouvir o preço do doutor -> [[su_hospital_consultorio]]
 ? Fingir que vai esperar no banco e espiar a porta da farmácia nos fundos -> [[su_hospital_farmacia]]
-? Recusar o cheiro de álcool limpo demais e voltar às galerias -> [[su_galeria_principal]] {effects: agua -1}
+? Recusar o cheiro de álcool limpo demais e voltar às galerias -> [[su_galeria_principal]] {effects: vigor -1}
 
 @node su_hospital_consultorio
 @act 2
@@ -36,13 +36,13 @@ Ele abre um prontuário em branco e sorri com delicadeza.
 
 Você olha para as bandejas de aço inoxidável sobre o carrinho. Nenhum instrumento tem mancha.
 
-— Faço com anestesia local, se preferir ficar acordad{o|a} — acrescenta Hilário, inclinando a cabeça. — Ou anestesia geral, cortesia da casa. Dorme tranquilo, acorda com o remédio no bolso. Sem desconforto desnecessário.
+— Faço com anestesia local, se preferir ficar acordad{o|a} — acrescenta Hilário, inclinando a cabeça. — Ou anestesia geral, cortesia da casa. Dorme tranquil{o|a}, acorda com o remédio no bolso. Sem desconforto desnecessário.
 
 O relógio de parede marca segundos exatos no silêncio clínico. Lá fora, o corredor parece comprido demais até a saída.
 
-? Aceitar a extração com anestesia local, pagando com o próprio corpo -> [[su_hospital_saida]] {effects: vigor -3; codeword +ANTIBIOTICO}
+? Aceitar a extração com anestesia local, pagando com o próprio corpo -> [[su_hospital_saida]] {effects: vigor -3}
 ? Aceitar a anestesia geral para não sentir o procedimento -> [[morte_su_hospital_mesa]]
-? Pagar oito cargas pelas ampolas e manter o corpo inteiro -> [[su_hospital_saida]] {requires: cargas>=8} {effects: cargas -8; codeword +ANTIBIOTICO}
+? Pagar oito cargas pelas ampolas e manter o corpo inteiro -> [[su_hospital_saida]] {requires: cargas>=8} {effects: cargas -8}
 ? Pedir um minuto para pensar e escapar até a porta da farmácia nos fundos -> [[su_hospital_farmacia]]
 
 @node su_hospital_farmacia
@@ -72,7 +72,7 @@ Ele não grita, não chama o doutor e não faz perguntas. No Hospital São Láza
 @node su_hospital_fuga_farmacia
 @act 2
 
-A trava cede com um estalo seco e obediente. Você entra na farmácia, encosta a porta às costas e gira o trinco interno antes de respirar de novo. O cheiro aqui dentro é de álcool puro, borracha e remédio antigo guardado sob refrigeração. Você atravessa a sala em três passos e levanta a tampa da caixa térmica azul sobre a bancada.
+Com o corredor silencioso outra vez, a trava cede com um estalo seco e obediente. Você entra na farmácia, encosta a porta às costas e gira o trinco interno antes de respirar de novo. O cheiro aqui dentro é de álcool puro, borracha e remédio antigo guardado sob refrigeração. Você atravessa a sala em três passos e levanta a tampa da caixa térmica azul sobre a bancada.
 
 Uma nuvem rasa de ar frio escapa sobre os seus pulsos. Lá dentro, encaixadas em espuma cinzenta cortada a estilete, há três ampolas intactas de antibiótico de amplo espectro e um frasco lacrado de analgésico comum. Você confere os lacres contra a luz da lâmpada fluorescente e guarda tudo no fundo da mochila, enrolado num pano para não tilintar na corrida.
 
@@ -80,7 +80,7 @@ Uma nuvem rasa de ar frio escapa sobre os seus pulsos. Lá dentro, encaixadas em
 
 Antes de destrancar a saída dos fundos, você olha pela vigia de vidro para o corredor branco. O Toupeira sedado na maca tenta levantar a cabeça, os dedos raspando as tiras de couro que prendem seus pulsos. Se você sair agora para cortar aquelas correias e arrastá-lo até a rampa, perde minutos preciosos e cansa os ombros, mas ganha um devedor de peso nos túneis.
 
-À esquerda da porta dos fundos, a escada de serviço desce direto para o mofo das galerias. À direita, um duto quente leva à saída de resíduos, onde o ar já traz o gosto adocicado do Distrito Queimado. No fundo do corredor, um sino pequeno toca no consultório — o doutor acabou de perceber que o paciente sumiu.
+À esquerda da porta dos fundos, a escada de serviço desce direto para o mofo das galerias. À direita, um duto quente leva à saída de resíduos, onde o ar já traz o gosto adocicado do Distrito Queimado. No fundo do corredor, um sino pequeno toca no consultório — o doutor acabou de perceber que {o|a} paciente sumiu.
 
 ? Cortar as tiras do Toupeira, ajudá-lo até a rampa e descer juntos à encruzilhada -> [[su_encruzilhada]] {effects: rep toupeiras +2; vigor -1}
 ? Sair sozinh{o|a} pela porta de resíduos rumo ao Distrito Queimado -> [[su_passagem_leste]]
@@ -89,17 +89,19 @@ Antes de destrancar a saída dos fundos, você olha pela vigia de vidro para o c
 @node su_hospital_saida
 @act 2
 
-Você sai do consultório segurando a caixinha de metal frio como se carregasse vidro fino. O cheiro de álcool ainda gruda nas suas narinas, e uma tontura leve faz o linóleo branco parecer inclinado por um instante quando você se apoia no batente. Doutor Hilário acompanha você até a porta dos fundos com as mãos cruzadas atrás das costas, o jaleco impecável sem uma única gota fora do lugar, os sapatos engraxados sem um grão de poeira.
+Você sai do consultório segurando a caixinha de metal frio com as três ampolas de antibiótico como se carregasse vidro fino. O cheiro de álcool e éter ainda gruda nas suas narinas e faz a vista pesar por um instante quando você se apoia no batente. A noite passa devagar na sala de observação enquanto você confere o lacre das doses e consome suas provisões sob o zumbido branco da lâmpada fluorescente. {{codeword +ANTIBIOTICO; endday}}
+
+Ao amanhecer, Doutor Hilário acompanha você até a porta dos fundos com as mãos cruzadas atrás das costas, o jaleco impecável sem uma única gota fora do lugar, os sapatos engraxados sem um grão de poeira.
 
 — Uma dose a cada doze horas, sempre com água limpa — orienta ele, no tom sereno de quem receita xarope para tosse de inverno. — Não divida com estranhos no caminho. Caridade sem critério é o jeito mais rápido de desperdiçar um procedimento bem-feito e uma negociação justa.
 
 Ele tira uma chave prateada do bolso e destranca uma porta pesada de ferro que dá para o pátio coberto das antigas ambulâncias. O silêncio clínico do corredor cede lugar ao ronco baixo de um motor diesel. Um furgão branco, com a cruz vermelha raspada na lixa e uma gota azul pintada de improviso na lateral, espera em marcha lenta perto do portão de ferro.
 
-— Meu motorista leva suprimentos até a Comporta ao amanhecer — diz o doutor, abrindo um sorriso pequeno e educado. — Se quiser carona, ele deixa você perto do posto de controle. Só não me envolva nas suas conversas com a Guarda Azul. Caso prefira andar por baixo, o duto da esquerda devolve você aos Toupeiras e o da direita leva aos Queimados.
+— Meu motorista sai agora com suprimentos até a Comporta — diz o doutor, abrindo um sorriso pequeno e educado. — Se quiser carona, ele deixa você perto do posto de controle. Só não me envolva nas suas conversas com a Guarda Azul. Caso prefira andar por baixo, o duto da esquerda devolve você aos Toupeiras e o da direita leva aos Queimados.
 
 O motor do furgão vibra no concreto frio do pátio, enquanto a porta de trás permanece destrancada.
 
-? Aceitar a carona no furgão de suprimentos até a Comporta, gastando o resto do dia -> [[comporta_chegada]] {effects: endday; rep consorcio +1}
+? Aceitar a carona no furgão de suprimentos até a Comporta -> [[comporta_chegada]] {effects: rep consorcio +1}
 ? Descer de volta à encruzilhada das galerias -> [[su_encruzilhada]]
 ? Seguir pelo corredor de serviço até a passagem do Distrito Queimado -> [[su_passagem_leste]]
 
@@ -111,6 +113,6 @@ Você se deita no vinil frio da cadeira e respira fundo quando a máscara de bor
 
 — Conte até dez — diz o Doutor Hilário, com a voz mais gentil que você ouviu desde a saída da Vila Paraíso. — Sem desconforto desnecessário.
 
-No cinco, seus dedos deixam de responder. No sete, você ainda escuta o doutor conversar baixo com o enfermeiro sobre tipo sanguíneo, compatibilidade renal e o desperdício de deixar um buscador saudável caminhar sozinho pela Caldeira. Você tenta abrir os olhos, mas as pálpebras pesam como concreto. O Hospital São Lázaro sempre aproveita tudo.
+No cinco, seus dedos deixam de responder. No sete, você ainda escuta o doutor conversar baixo com o enfermeiro sobre tipo sanguíneo, compatibilidade renal e o desperdício de deixar {um|uma} buscad{or|ora} saudável caminhar sozinh{o|a} pela Caldeira. Você tenta abrir os olhos, mas as pálpebras pesam como concreto. O Hospital São Lázaro sempre aproveita tudo.
 
 Sua aventura termina aqui.

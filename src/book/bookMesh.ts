@@ -75,6 +75,14 @@ export interface OverlayState {
   disabledRight: number[];
   arrivalTap: number; // 0..1 (esmaece após chegar)
   arrivalSide: 'left' | 'right';
+  /** No modo Assistido, páginas que pertencem a outro nó ficam esmaecidas */
+  dimLeft: boolean;
+  dimRight: boolean;
+  /** Indica se é permitido virar para a esquerda / direita clicando no canto */
+  canTurnLeft: boolean;
+  canTurnRight: boolean;
+  /** Timer (>0) que pisca um highlight chamando atenção para as opções válidas */
+  pulseTimer: number;
 }
 
 export class BookMesh {
@@ -125,6 +133,11 @@ export class BookMesh {
     disabledRight: [],
     arrivalTap: 0,
     arrivalSide: 'left',
+    dimLeft: false,
+    dimRight: false,
+    canTurnLeft: false,
+    canTurnRight: false,
+    pulseTimer: 0,
   };
 
   constructor() {
@@ -375,6 +388,25 @@ export class BookMesh {
     this.redrawOverlays();
   }
 
+  public setPageTurnVisuals(opts: {
+    dimLeft: boolean;
+    dimRight: boolean;
+    canTurnLeft: boolean;
+    canTurnRight: boolean;
+  }): void {
+    this.overlay.dimLeft = opts.dimLeft;
+    this.overlay.dimRight = opts.dimRight;
+    this.overlay.canTurnLeft = opts.canTurnLeft;
+    this.overlay.canTurnRight = opts.canTurnRight;
+    this.redrawOverlays();
+  }
+
+  /** Pisca um highlight orgânico nas opções válidas quando o jogador tenta virar para um lado esmaecido. */
+  public triggerOptionsPulse(): void {
+    this.overlay.pulseTimer = 1.5;
+    this.redrawOverlays();
+  }
+
   public setHover(side: 'left' | 'right' | null, hitIndex: number): void {
     if (this.overlay.hoverSide !== side || this.overlay.hoverHitIndex !== hitIndex) {
       this.overlay.hoverSide = side;
@@ -522,6 +554,10 @@ export class BookMesh {
       this.overlay.arrivalTap = Math.max(0, this.overlay.arrivalTap - dt / 1.2);
       dirty = true;
     }
+    if (this.overlay.pulseTimer > 0) {
+      this.overlay.pulseTimer = Math.max(0, this.overlay.pulseTimer - dt);
+      dirty = true;
+    }
     if (dirty) this.redrawOverlays();
 
     // Passagem multi-página
@@ -632,6 +668,65 @@ export class BookMesh {
     }
 
     const disabled = side === 'left' ? this.overlay.disabledLeft : this.overlay.disabledRight;
+    const isDimmed = side === 'left' ? this.overlay.dimLeft : this.overlay.dimRight;
+    const canTurn = side === 'left' ? this.overlay.canTurnLeft : this.overlay.canTurnRight;
+
+    // 0. Esmaecimento da página que pertence a outro nó (modo Assistido)
+    if (isDimmed) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(222, 206, 172, 0.56)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(42, 33, 22, 0.14)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    // 0B. Indicador sutil de passar página no canto inferior externo (apenas se permitido; esmaecido se bloqueado)
+    ctx.save();
+    const cornerX = side === 'left' ? 38 : canvas.width - 38;
+    const cornerY = canvas.height - 46;
+    ctx.font = '700 26px "Caveat", cursive';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (canTurn) {
+      ctx.fillStyle = 'rgba(38, 32, 26, 0.52)';
+      ctx.fillText(side === 'left' ? '‹' : '›', cornerX, cornerY);
+    } else {
+      ctx.fillStyle = 'rgba(92, 78, 60, 0.18)';
+      ctx.fillText(side === 'left' ? '‹' : '›', cornerX, cornerY);
+    }
+    ctx.restore();
+
+    if (isDimmed) {
+      tex.needsUpdate = true;
+      return;
+    }
+
+    // 0C. Highlight piscante nas opções válidas (quando o jogador tenta virar para um lado esmaecido)
+    if (this.overlay.pulseTimer > 0 && layout.hits.length > 0) {
+      const wave = Math.pow(0.5 + 0.5 * Math.sin(this.overlay.pulseTimer * Math.PI * 4.0), 1.2);
+      const fade = Math.min(1, this.overlay.pulseTimer / 0.35);
+      const alpha = wave * fade;
+      for (let i = 0; i < layout.hits.length; i++) {
+        if (disabled.includes(i)) continue;
+        const h = layout.hits[i]!;
+        ctx.save();
+        // Realce quente de marca-texto translúcido + colchete em caneta Bic azul
+        ctx.fillStyle = `rgba(222, 174, 42, ${0.38 * alpha})`;
+        ctx.fillRect(h.x - 10, h.y - 4, h.w + 20, h.h + 8);
+        ctx.strokeStyle = `rgba(26, 71, 166, ${0.92 * alpha})`;
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        // Traço vertical curto à esquerda (colchete manuscrito) + sublinhado firme
+        ctx.moveTo(h.x - 8, h.y + 1);
+        ctx.lineTo(h.x - 8, h.y + h.h - 1);
+        ctx.moveTo(h.x - 6, h.y + h.h + 2);
+        ctx.lineTo(h.x + h.w + 4, h.y + h.h + 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     // 1. Opções indisponíveis (Assistido): risco orgânico a lápis
     for (const idx of disabled) {

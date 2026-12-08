@@ -5,7 +5,6 @@ import { PAGE_H, PAGE_W, type Book, type Hit, type PageLayout } from './book/lay
 import { deserialize, newState, serialize, type GameState } from './engine/state';
 import {
   applyAttributes,
-  applyEffect,
   applyEffects,
   combatLuck,
   combatRound,
@@ -21,6 +20,7 @@ import {
   type CombatState,
   type StateEvent,
 } from './engine/rules';
+import { auditPuristAction, auditPuristDeparture, snapshotForPurist, type PuristSnapshot } from './engine/auditor';
 import { PagePrinter, type Quality } from './print/pagePrinter';
 import { DeskScene } from './desk/scene';
 import { SoundEngine, type DroneMood } from './audio/sound';
@@ -79,6 +79,10 @@ async function bootstrap() {
 
   // Marca de dedo na página (se o jogador usou "Dedo na página")
   let fingerMarkedPage = -1;
+  // Auditor auxiliar de regras (opcional no modo Purista; nunca bloqueia)
+  let auditorEnabled = true;
+  let puristSnap: PuristSnapshot | null = null;
+  let viewingFrontMatter = false;
 
   // Estado de teste / combate pendente no nó atual
   let activeCombat: {
@@ -124,11 +128,36 @@ async function bootstrap() {
     onNewGame: () => startNewGameFlow(),
     onToggleMode: () => {
       state.mode = state.mode === 'assistido' ? 'purista' : 'assistido';
+      if (state.mode === 'purista') {
+        puristSnap = snapshotForPurist(state, graph.nodes[state.node] ?? null);
+      }
       saveGame();
       updateDisabledOverlays();
+      updatePageTurnVisuals();
       refreshMenu();
       notebook.render();
-      menu.showToast(`Modo ${state.mode === 'assistido' ? 'Assistido' : 'Purista'}`);
+      menu.showToast(
+        state.mode === 'assistido'
+          ? 'Modo Assistido: caderno automático e opções guiadas.'
+          : 'Modo Purista: livro solto, anotações manuais (auditor opcional no menu).',
+      );
+    },
+    onToggleAuditor: () => {
+      auditorEnabled = !auditorEnabled;
+      refreshMenu();
+      menu.showToast(`Auditor auxiliar de regras: ${auditorEnabled ? 'Ligado' : 'Desligado'}`);
+    },
+    onJumpToPage: () => {
+      const raw = window.prompt('Ir para qual número de página? (ex.: 12)');
+      if (!raw) return;
+      const label = raw.trim();
+      const idx = book.pages.findIndex((p) => p.label === label);
+      if (idx < 0) {
+        menu.showToast(`Página "${label}" não encontrada.`);
+        return;
+      }
+      viewingFrontMatter = idx < book.firstAdventure;
+      void flipToPage(idx, book.pages[idx]?.nodeId ?? null);
     },
     onToggleSound: () => {
       sound.setSoundEnabled(!sound.enabled);
@@ -151,7 +180,15 @@ async function bootstrap() {
     onFingerBack: () => useFingerBack(),
     onGoToFront: (nodeId: string) => {
       const p = book.nodePage[nodeId];
-      if (p !== undefined) void flipToPage(p, null);
+      if (p !== undefined) {
+        viewingFrontMatter = true;
+        void flipToPage(p, null);
+      }
+    },
+    onReturnToAdventure: () => {
+      viewingFrontMatter = false;
+      const p = book.nodePage[state.node] ?? book.firstAdventure;
+      void flipToPage(p, state.node);
     },
     onCloseBook: () => {
       desk.book.closeCover();
@@ -186,6 +223,8 @@ async function bootstrap() {
     const p = book.pages[currentSpread * 2];
     menu.renderPanel({
       mode: state.mode,
+      auditor: auditorEnabled,
+      inFrontMatter: viewingFrontMatter,
       sound: sound.enabled,
       drone: sound.droneEnabled,
       quality: printer.opts.quality,
@@ -251,8 +290,91 @@ async function bootstrap() {
       currentSpread / Math.max(1, totalSpreads),
     );
     updateDisabledOverlays();
+    updatePageTurnVisuals();
     updateSrMirror();
     refreshMenu();
+  }
+
+  /** Retorna quais lados estão esmaecidos e em quais direções é permitido virar página. */
+  function computeTurnState(): {
+    dimLeft: boolean;
+    dimRight: boolean;
+    canTurnLeft: boolean;
+    canTurnRight: boolean;
+  } {
+    if (state.mode === 'purista') {
+      return {
+        dimLeft: false,
+        dimRight: false,
+        canTurnLeft: currentSpread > 0,
+        canTurnRight: currentSpread < totalSpreads - 1,
+      };
+    }
+
+    // No front matter (Mapa / Como Jogar), permite folhear dentro do front matter
+    if (viewingFrontMatter) {
+      const maxFrontSpread = Math.floor((book.frontCount - 1) / 2);
+      return {
+        dimLeft: false,
+        dimRight: false,
+        canTurnLeft: currentSpread > 0,
+        canTurnRight: currentSpread < maxFrontSpread,
+      };
+    }
+
+    const activeNode = state.node;
+    const lp = book.pages[currentSpread * 2];
+    const rp = book.pages[currentSpread * 2 + 1];
+    const dimLeft = Boolean(lp && lp.nodeId !== activeNode);
+    const dimRight = Boolean(rp && rp.nodeId !== activeNode);
+
+    const nodePages = book.nodePages[activeNode] ?? [];
+    const minSpread = nodePages.length ? Math.floor(nodePages[0]! / 2) : currentSpread;
+    const maxSpread = nodePages.length ? Math.floor(nodePages[nodePages.length - 1]! / 2) : currentSpread;
+
+    return {
+      dimLeft,
+      dimRight,
+      canTurnLeft: currentSpread > minSpread,
+      canTurnRight: currentSpread < maxSpread,
+    };
+  }
+
+  function updatePageTurnVisuals(): void {
+    desk.book.setPageTurnVisuals(computeTurnState());
+  }
+
+  /** Tenta avançar/voltar 1 spread. No modo Assistido, bloqueia direção esmaecida e pisca as opções! */
+  function tryStepSpread(dir: -1 | 1): void {
+    if (desk.book.closed || desk.book.flipping) return;
+    const ts = computeTurnState();
+    const allowed = dir === -1 ? ts.canTurnLeft : ts.canTurnRight;
+
+    if (!allowed) {
+      if (state.mode === 'assistido') {
+        sound.playPencil(0.14);
+        desk.book.triggerOptionsPulse();
+        const curNode = graph.nodes[state.node];
+        if (curNode?.death || curNode?.ending !== undefined) {
+          menu.showToast('Fim desta jornada. Abra o menu para iniciar um novo jogo.');
+        } else if (activeCombat && !activeCombat.state.over) {
+          menu.showToast('Resolva o combate no caderno (ou fuja) antes de prosseguir.');
+        } else {
+          menu.showToast('Escolha uma das opções destacadas para continuar.');
+        }
+      }
+      return;
+    }
+
+    const nextSpread = currentSpread + dir;
+    if (nextSpread < 0 || nextSpread >= totalSpreads) return;
+    if (state.mode === 'purista' && auditorEnabled) {
+      const fromNode = graph.nodes[state.node] ?? null;
+      const destNodeId = book.pages[nextSpread * 2]?.nodeId ?? book.pages[nextSpread * 2 + 1]?.nodeId ?? null;
+      const warns = auditPuristDeparture(state, puristSnap, destNodeId, fromNode);
+      if (warns.length) menu.showToast(warns[0]!, 4200);
+    }
+    void flipToPage(nextSpread * 2, state.mode === 'purista' ? (book.pages[nextSpread * 2]?.nodeId ?? null) : null);
   }
 
   function updateSrMirror(): void {
@@ -317,31 +439,39 @@ async function bootstrap() {
 
       if (targetNodeId && graph.nodes[targetNodeId]) {
         const node = graph.nodes[targetNodeId]!;
+        viewingFrontMatter = Boolean(node.frontMatter);
         sound.setDroneMood(moodForNode(node));
-        if (!node.frontMatter && state.entered !== node.id) {
-          const { events, redirect } = enterNode(state, node);
-          handleEvents(events);
-          checkAchievements();
-          if (redirect && graph.nodes[redirect]) {
-            menu.showToast('Seu VIGOR chegou ao fim...');
-            const rp = book.nodePage[redirect];
-            if (rp !== undefined) {
-              window.setTimeout(() => void flipToPage(rp, redirect), 900);
+        if (!node.frontMatter) {
+          if (state.mode === 'purista') {
+            state.node = node.id;
+            if (state.history[state.history.length - 1] !== node.id) state.history.push(node.id);
+            puristSnap = snapshotForPurist(state, node);
+          } else if (state.entered !== node.id) {
+            const { events, redirect } = enterNode(state, node);
+            handleEvents(events);
+            checkAchievements();
+            if (redirect && graph.nodes[redirect]) {
+              menu.showToast('Seu VIGOR chegou ao fim...');
+              const rp = book.nodePage[redirect];
+              if (rp !== undefined) {
+                window.setTimeout(() => void flipToPage(rp, redirect), 900);
+              }
+              return;
             }
-            return;
-          }
-          // Se o nó tem combate, prepara no caderno
-          const comb = node.actions.find((a) => a.kind === 'combat');
-          if (comb && comb.kind === 'combat' && state.mode === 'assistido') {
-            activeCombat = { action: comb, state: newCombat(comb.enemy, comb.per, comb.vig, comb.dmg) };
-            notebook.setCombat({
-              state: activeCombat.state,
-              canFlee: Boolean(comb.flee),
-              fleeCost: comb.fleeCost ?? 2,
-            });
+            // Se o nó tem combate, prepara no caderno
+            const comb = node.actions.find((a) => a.kind === 'combat');
+            if (comb && comb.kind === 'combat') {
+              activeCombat = { action: comb, state: newCombat(comb.enemy, comb.per, comb.vig, comb.dmg) };
+              notebook.setCombat({
+                state: activeCombat.state,
+                canFlee: Boolean(comb.flee),
+                fleeCost: comb.fleeCost ?? 2,
+              });
+            }
           }
         }
         updateDisabledOverlays();
+        updatePageTurnVisuals();
       }
       saveGame();
     };
@@ -367,6 +497,15 @@ async function bootstrap() {
 
     const node = page.nodeId ? graph.nodes[page.nodeId] : null;
     const action = node?.actions[hit.actionIndex];
+
+    // No modo Purista com auditor ligado: avisa sem bloquear se algo fugir às regras
+    if (state.mode === 'purista' && auditorEnabled) {
+      const warns = [
+        ...auditPuristAction(state, action),
+        ...auditPuristDeparture(state, puristSnap, hit.target, node ?? null),
+      ];
+      if (warns.length) menu.showToast(warns[0]!, 4200);
+    }
 
     // Se é teste ou rolagem e ainda não foi rolado no modo Assistido, rola os dados primeiro!
     if (state.mode === 'assistido' && action && (action.kind === 'test' || action.kind === 'roll') && !resolvedTestTarget) {
@@ -406,8 +545,8 @@ async function bootstrap() {
       notebook.setCombat(null);
     }
 
-    // Efeitos próprios da escolha
-    if (action?.kind === 'choice' && action.effects.length) {
+    // Efeitos próprios da escolha (apenas no Assistido; no Purista o jogador anota sozinho)
+    if (state.mode === 'assistido' && action?.kind === 'choice' && action.effects.length) {
       const ev: StateEvent[] = [];
       applyEffects(state, action.effects, ev);
       handleEvents(ev);
@@ -499,6 +638,21 @@ async function bootstrap() {
   // -------------------- Fluxos --------------------
   async function handleManualDiceRoll(): Promise<void> {
     if (desk.dice.isRolling()) return;
+    // No modo Assistido, se o nó atual aguarda um teste/rolagem, clicar nos dados já resolve o teste!
+    if (state.mode === 'assistido' && !desk.book.closed && !resolvedTestTarget) {
+      const curNode = graph.nodes[state.node];
+      const testAct = curNode?.actions.find((a) => a.kind === 'test' || a.kind === 'roll');
+      if (testAct) {
+        const lp = book.pages[currentSpread * 2];
+        const rp = book.pages[currentSpread * 2 + 1];
+        const side: 'left' | 'right' = lp?.hits.length ? 'left' : rp?.hits.length ? 'right' : 'right';
+        const page = side === 'left' ? lp : rp;
+        if (page?.hits.length) {
+          await executeHit(side, 0);
+          return;
+        }
+      }
+    }
     const vals = await desk.dice.roll();
     const sum = vals.reduce((a, b) => a + b, 0);
     menu.setDiceReadout(vals.length === 2 ? `${vals[0]}+${vals[1]} = ${sum}` : `${sum}`, desk.dice.getCount());
@@ -527,8 +681,7 @@ async function bootstrap() {
         state.gender = res.gender;
         state.started = true;
         applyAttributes(state, { pericia: res.pericia, vigor: res.vigor, estrela: res.estrela });
-        const ev: StateEvent[] = [];
-        applyEffect(state, { type: 'item', id: res.extraItem, on: true }, ev);
+        viewingFrontMatter = false;
         printer.setOptions({ gender: state.gender });
         saveGame();
         notebook.render();
@@ -567,6 +720,8 @@ async function bootstrap() {
 
     const page = book.pages[currentSpread * 2 + (side === 'right' ? 1 : 0)];
     if (!page) return null;
+    // No modo Assistido, páginas de outro nó (esmaecidas) não têm opções clicáveis
+    if (state.mode === 'assistido' && !viewingFrontMatter && page.nodeId !== state.node) return null;
     for (let i = 0; i < page.hits.length; i++) {
       const h = page.hits[i]!;
       if (px >= h.x - 8 && px <= h.x + h.w + 8 && py >= h.y - 4 && py <= h.y + h.h + 4) {
@@ -575,6 +730,29 @@ async function bootstrap() {
       }
     }
     return null;
+  }
+
+  /** Detecta clique no canto/borda externa da página (ou em página esmaecida) para tentar virar página. */
+  function hitTestPageTurn(clientX: number, clientY: number): 'left' | 'right' | null {
+    if (desk.book.closed || desk.book.flipping) return null;
+    const rect = desk.renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, desk.camera);
+
+    const hits = raycaster.intersectObjects([desk.book.leftPageMesh, desk.book.rightPageMesh]);
+    if (!hits.length || !hits[0]!.uv) return null;
+    const obj = hits[0]!.object;
+    const uv = hits[0]!.uv;
+    const side: 'left' | 'right' = obj === desk.book.leftPageMesh ? 'left' : 'right';
+    const ts = computeTurnState();
+    const isDimmed = side === 'left' ? ts.dimLeft : ts.dimRight;
+    if (isDimmed) return side;
+
+    // Borda externa da página (18% da largura ou canto inferior externo)
+    const onOuterEdge = side === 'left' ? uv.x < 0.18 : uv.x > 0.82;
+    const onBottomCorner = uv.y < 0.14 && (side === 'left' ? uv.x < 0.32 : uv.x > 0.68);
+    return onOuterEdge || onBottomCorner ? side : null;
   }
 
   desk.renderer.domElement.addEventListener('mousemove', (e) => {
@@ -636,7 +814,16 @@ async function bootstrap() {
 
     // 4. Clique numa opção da página
     const res = hitTestBook(e.clientX, e.clientY);
-    if (res) void executeHit(res.side, res.hitIndex);
+    if (res) {
+      void executeHit(res.side, res.hitIndex);
+      return;
+    }
+
+    // 5. Clique na borda externa ou página esmaecida -> tenta passar página (bloqueia + pisca opções no Assistido!)
+    const turnSide = hitTestPageTurn(e.clientX, e.clientY);
+    if (turnSide) {
+      tryStepSpread(turnSide === 'left' ? -1 : 1);
+    }
   });
 
   // Atalhos de teclado (1-4 opções, D dados, C caderno, setas folhear)
@@ -652,17 +839,21 @@ async function bootstrap() {
       desk.adjustZoom(-0.25);
     } else if (e.key === '0') {
       desk.resetZoom();
-    } else if (e.key === 'ArrowRight' && !desk.book.closed && currentSpread < totalSpreads - 1) {
-      void flipToPage((currentSpread + 1) * 2, null);
-    } else if (e.key === 'ArrowLeft' && !desk.book.closed && currentSpread > 0) {
-      void flipToPage((currentSpread - 1) * 2, null);
+    } else if (e.key === 'ArrowRight' && !desk.book.closed) {
+      tryStepSpread(1);
+    } else if (e.key === 'ArrowLeft' && !desk.book.closed) {
+      tryStepSpread(-1);
     } else if (/^[1-4]$/.test(e.key) && !desk.book.closed) {
       const idx = Number(e.key) - 1;
       const lp = book.pages[currentSpread * 2];
       const rp = book.pages[currentSpread * 2 + 1];
       const all: { side: 'left' | 'right'; i: number }[] = [];
-      lp?.hits.forEach((_, i) => all.push({ side: 'left', i }));
-      rp?.hits.forEach((_, i) => all.push({ side: 'right', i }));
+      if (lp && (state.mode === 'purista' || viewingFrontMatter || lp.nodeId === state.node)) {
+        lp.hits.forEach((_, i) => all.push({ side: 'left', i }));
+      }
+      if (rp && (state.mode === 'purista' || viewingFrontMatter || rp.nodeId === state.node)) {
+        rp.hits.forEach((_, i) => all.push({ side: 'right', i }));
+      }
       const pick = all[idx];
       if (pick) void executeHit(pick.side, pick.i);
     }

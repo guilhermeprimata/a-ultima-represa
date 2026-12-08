@@ -68,11 +68,12 @@ O mais velho — um homem de pele curtida de sol, barba dura de poeira e um len�
 
 — Olha só — diz ele, com a voz rascante de quem respira cinza o dia inteiro. — Rato de metrô tentando pegar cor lá fora. Tá indo pra Feira do Viaduto, né? A rua aqui tem pedágio, bonit{o|a}. Deixa duas cargas ou uma ração no chão e pode seguir seu caminho sem perder sangue. Se quiser ficar com tudo, a gente tira da sua mochila depois que você deitar.
 
-Eles mantêm distância suficiente para cercar você se tentar correr em linha reta pela pista aberta, mas os dois de trás olham para os lados o tempo todo, cansados, tensos e magros demais para aguentar uma briga longa se você derrubar quem manda ali.
+Eles mantêm distância suficiente para cercar você se tentar correr em linha reta pela pista aberta, mas os dois de trás olham para os lados o tempo todo, cansados, tensos e magros demais para aguentar uma briga longa se você derrubar quem manda ali. À sua esquerda, a vitrine estilhaçada de uma antiga loja de calçados ainda guarda um vão estreito de vidro moído e ferro torto que dá para os fundos do quarteirão.
 
 ? Jogar 1 comida no asfalto e recuar devagar pela outra calçada -> [[sup_noite_caldeira]] {requires: comida>=1} {effects: comida -1}
 ? Pagar 2 cargas para evitar briga -> [[sup_noite_caldeira]] {requires: cargas>=2} {effects: cargas -2}
 ? Sacar a arma e avançar contra o líder antes que fechem o cerco -> [[sup_saqueadores_luta]]
+? Girar a lanterna nos olhos do líder e saltar pela vitrine estilhaçada para fugir pelos fundos -> [[sup_noite_caldeira]] {effects: damage 3}
 
 @node sup_saqueadores_luta
 @act 1
@@ -92,7 +93,7 @@ Se você tentar dar as costas e correr pela faixa aberta, eles fecham a calçada
 
 Depois de deixar a avenida aberta para trás, você encontra uma marquise de concreto no segundo andar de uma antiga loja de móveis, acessível por uma escada de incêndio torta cujos degraus gemem baixo a cada passo. Lá de cima, a avenida inteira parece um rio seco de metal retorcido, carcaças de carros e postes quebrados. O vento noturno traz um fio de frescor que só dura até o primeiro clarão do dia, mas que alivia o ardor no rosto.
 
-Você encosta as costas na parede morna, bebe do cantil devagar, contando os goles para não desperdiçar nada, e mastiga a ração seca no escuro para não chamar atenção com a lanterna. Longe, para o norte, sob o arco imenso do Viaduto das Almas, pontinhos laranja de fogareiros piscam na névoa como brasas vivas. O desenho do foguete de Nino range dobrado no bolso quando você muda de posição.
+Você encosta as costas na parede morna, bebe do cantil devagar, contando os goles para não desperdiçar nada, e mastiga a ração seca no escuro para não chamar atenção com a lanterna. Longe, para o norte, sob o arco imenso do Viaduto das Almas, pontinhos laranja de fogareiros piscam na névoa como brasas vivas. O mapa dobrado de Vó Benedita range no bolso quando você muda de posição, e você pensa nos foguetes de carvão que Nino rabisca na parede da plataforma.
 
 {{endday}}
 

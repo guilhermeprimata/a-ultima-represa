@@ -101,7 +101,6 @@ export function applyEffect(s: GameState, e: Effect, ev: StateEvent[]): void {
         // armas viram arma equipada se melhor
         if (e.id === 'estilingue') ev.push({ kind: 'note', text: 'Estilingue: 10 pedras.' });
         if (e.id === 'mascara_de_gas') { /* efeito passivo */ }
-        if (e.id === 'kit_medico') setStat(s, 'remedios', s.stats.remedios + 2, ev);
       }
       if (!e.on && has) { s.items = s.items.filter((i) => i !== e.id); ev.push({ kind: 'item', id: e.id, on: false }); }
       return;

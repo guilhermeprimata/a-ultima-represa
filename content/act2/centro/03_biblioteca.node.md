@@ -58,9 +58,9 @@ Você acorda cedo, com a poeira dourada já flutuando nos primeiros feixes de lu
 Para onde você segue?
 
 ? Segue pela avenida principal rumo à Comporta -> [[ce_saida_centro]]
-? Vai até a galeria tombada da Espinha procurar o livro perdido -> [[ce_espinha_galeria]]
+? Vai até a galeria tombada da Espinha procurar o livro perdido -> [[ce_espinha_galeria]] {requires: !codeword:PLANTA & !item:livro_de_anesia}
 ? Sobe a praça em direção à Catedral Seca -> [[ce_catedral_entrada]]
-? Desce pela alça oeste rumo ao Rio Seco -> [[rs_de_centro]]
+? Desce pela alça leste rumo ao Rio Seco -> [[rs_de_centro]]
 
 @node ce_biblioteca_roubo
 @act 2
@@ -80,7 +80,7 @@ Você enfia o cano de uma cadeira velha no trilho no último instante. A grade d
 
 Você agarra o tubo marcado com o número sete, confere depressa o desenho técnico do poço fundo enrolado ali dentro e enfia a **Planta 7** no fundo da mochila. Da escada de madeira já vêm os passos curtos e firmes de Dona Anésia, batendo a barra de ferro no corrimão para se orientar no escuro. Sem olhar para trás, você sobe numa pilha de caixas de arquivos, empurra o vidro frouxo do respiradouro e se espreme para fora na calçada lateral, arranhando os braços no concreto quente. {{item +planta_7; codeword +PLANTA; estrela -1}}
 
-— Ladrão de página! — a voz dela ecoa abafada lá de dentro, mais triste do que furiosa. — Tomara que lhe falte o último capítulo!
+— Ladr{ão|a} de página! — a voz dela ecoa abafada lá de dentro, mais triste do que furiosa. — Tomara que lhe falte o último capítulo!
 
 Você bate a poeira dos joelhos, confere se a mochila fechou direito e se afasta depressa pela praça, sob o vento seco da Espinha. O papel guardado nas costas pesa mais do que devia e o silêncio da biblioteca parece seguir seus passos.
 
