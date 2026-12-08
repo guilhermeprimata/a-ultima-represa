@@ -905,3 +905,176 @@ body.pencil-cursor {
   line-height: 19px;
   color: #5a4d3e;
 }
+
+/* ==================== FLASH DE MUDANÇAS NO CADERNO COMPACTO ==================== */
+.nb-flash {
+  background: rgba(235, 198, 72, 0.42);
+  border-radius: 3px;
+  padding: 0 3px;
+  color: #1c3d86;
+  animation: nbPulse 0.7s ease-in-out 2;
+}
+
+@keyframes nbPulse {
+  0%, 100% { background: rgba(235, 198, 72, 0.18); }
+  50% { background: rgba(235, 198, 72, 0.56); }
+}
+
+.nb-delta {
+  margin-top: 3px;
+  padding-top: 2px;
+  border-top: 1px dashed rgba(28, 61, 134, 0.35);
+  font-family: 'Kalam', cursive;
+  font-size: 13.5px;
+  color: #1c3d86;
+  line-height: 16px;
+}
+
+/* ==================== CARTÃO LATERAL DE COMBATE (SEM COBRIR O LIVRO) ==================== */
+.combat-slip {
+  position: fixed;
+  top: 146px;
+  left: 16px;
+  z-index: 25;
+  width: min(295px, 28vw);
+  padding: 10px 14px 12px 20px;
+  background:
+    linear-gradient(90deg, transparent 13px, rgba(168, 54, 50, 0.4) 13px 14.5px, transparent 14.5px),
+    repeating-linear-gradient(180deg, transparent 0 21px, rgba(96, 132, 185, 0.2) 21px 22px),
+    #f3e9d0;
+  border: 1px solid #b99e74;
+  border-radius: 2px;
+  box-shadow: 2px 6px 18px rgba(0, 0, 0, 0.55);
+  transform: rotate(-0.7deg);
+  font-size: 18px;
+}
+
+.combat-slip.hidden {
+  display: none;
+}
+
+.cs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  font-weight: 700;
+  color: #8b2e2e;
+  margin-bottom: 3px;
+}
+
+.cs-sub {
+  font-size: 14px;
+  color: #3a3026;
+  font-weight: 400;
+}
+
+.cs-you {
+  font-size: 18px;
+  color: #241e18;
+  border-bottom: 1px dashed rgba(90, 75, 58, 0.35);
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+}
+
+.cs-log {
+  font-size: 16.5px;
+  line-height: 20px;
+  max-height: 92px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  color: #2d251e;
+}
+
+.cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cs-actions button {
+  background: #e7dab8;
+  border: 1px solid #aa936b;
+  padding: 2px 9px;
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  cursor: pointer;
+  color: #231d17;
+}
+
+.cs-actions button.cs-primary {
+  background: #8b2e2e;
+  color: #f6efe0;
+  border-color: #6b2020;
+}
+
+.cs-actions button:hover {
+  filter: brightness(0.95);
+}
+
+/* ==================== PONTA DO MAPA DOBRADO NA BORDA DA MESA ==================== */
+.map-flap {
+  position: fixed;
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-1.2deg);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px 9px 16px;
+  background: linear-gradient(135deg, #e7d7b0 0%, #d8c291 100%);
+  border: 1px solid #a88f62;
+  border-left: none;
+  border-radius: 0 3px 3px 0;
+  box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  font-family: 'Kalam', cursive;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1c3d86;
+  transition: transform 0.16s ease, padding-left 0.16s ease;
+}
+
+.map-flap.hidden {
+  display: none;
+}
+
+.map-flap:hover {
+  transform: translateY(-50%) rotate(0deg) translateX(4px);
+  padding-left: 20px;
+}
+
+.map-flap.is-return {
+  background: linear-gradient(135deg, #efe2be 0%, #e1cd9c 100%);
+  color: #8b2e2e;
+}
+
+.mf-fold {
+  width: 8px;
+  height: 18px;
+  border-right: 1px dashed rgba(28, 61, 134, 0.45);
+  opacity: 0.7;
+}
+
+/* ==================== DICA FLUTUANTE DE REQUISITO (OPÇÕES RISCADAS) ==================== */
+.req-tip {
+  position: fixed;
+  z-index: 42;
+  max-width: 270px;
+  padding: 5px 11px;
+  background: #f2e8cc;
+  border: 1px solid #b59d70;
+  box-shadow: 2px 5px 14px rgba(0, 0, 0, 0.45);
+  font-family: 'Kalam', cursive;
+  font-size: 14px;
+  line-height: 18px;
+  color: #5c2a24;
+  pointer-events: none;
+  transform: rotate(-0.6deg);
+}
+
+.req-tip.hidden {
+  display: none;
+}

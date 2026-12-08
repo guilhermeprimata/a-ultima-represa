@@ -26,12 +26,16 @@ export interface NotebookCallbacks {
 
 export class NotebookView {
   public readonly el: HTMLDivElement;
+  public readonly combatSlip: HTMLDivElement;
   private tab: Tab = 'ficha';
   private expanded = false;
   private statHistory: Record<string, number[]> = {};
   private drawingMode: 'pencil' | 'eraser' = 'pencil';
   private activeCombat: { state: CombatState; canFlee: boolean; fleeCost: number } | null = null;
   private itemsCatalog: Record<string, ItemDef> = {};
+  private recentChanges: string[] = [];
+  private flashStats = new Set<string>();
+  private flashTimer: number | null = null;
 
   constructor(
     private getState: () => GameState,
@@ -42,6 +46,13 @@ export class NotebookView {
     this.el.setAttribute('role', 'region');
     this.el.setAttribute('aria-label', 'Caderno de anotações');
     document.body.appendChild(this.el);
+
+    // Bilhete lateral de combate (preso na mesa sem cobrir o livro nem os dados 3D!)
+    this.combatSlip = document.createElement('div');
+    this.combatSlip.className = 'combat-slip hidden';
+    this.combatSlip.setAttribute('role', 'region');
+    this.combatSlip.setAttribute('aria-label', 'Rascunho de combate');
+    document.body.appendChild(this.combatSlip);
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.expanded) this.setExpanded(false);
@@ -54,11 +65,57 @@ export class NotebookView {
 
   public setCombat(c: { state: CombatState; canFlee: boolean; fleeCost: number } | null): void {
     this.activeCombat = c;
-    if (c) {
-      this.tab = 'combate';
-      this.setExpanded(true);
-    }
+    this.renderCombatSlip();
     this.render();
+  }
+
+  /** Destaca alterações recentes no caderninho compacto (resumo rápido "O que mudou"). */
+  public notifyChanges(chips: string[], stats: string[]): void {
+    if (!chips.length && !stats.length) return;
+    this.recentChanges = chips.slice(0, 5);
+    this.flashStats = new Set(stats);
+    if (this.flashTimer !== null) window.clearTimeout(this.flashTimer);
+    this.render();
+    this.flashTimer = window.setTimeout(() => {
+      this.recentChanges = [];
+      this.flashStats.clear();
+      this.flashTimer = null;
+      this.render();
+    }, 3800);
+  }
+
+  private renderCombatSlip(): void {
+    if (!this.activeCombat) {
+      this.combatSlip.classList.add('hidden');
+      this.combatSlip.innerHTML = '';
+      return;
+    }
+    const s = this.getState();
+    const c = this.activeCombat.state;
+    this.combatSlip.classList.remove('hidden');
+    const lastLogs = c.log.slice(-3);
+    this.combatSlip.innerHTML = `
+      <div class="cs-head">
+        <span>⚔ ${this.esc(c.enemy)}</span>
+        <span class="cs-sub">PER ${c.per} · VIG <b>${c.vig}</b></span>
+      </div>
+      <div class="cs-you">Você: PER <b>${s.stats.pericia}</b> · VIG <b>${s.stats.vigor}</b>/${s.max.vigor} · EST <b>${s.stats.estrela}</b></div>
+      <div class="cs-log">${
+        lastLogs.length
+          ? lastLogs.map((l) => `<div>${this.esc(l)}</div>`).join('')
+          : '<div class="nb-muted">Role 2d6 para iniciar o embate.</div>'
+      }</div>
+      <div class="cs-actions">
+        ${!c.over ? '<button id="cs-round" class="cs-primary">Rolar rodada (2d6)</button>' : ''}
+        ${!c.over && c.lastWound && s.stats.estrela > 0 ? '<button id="cs-luck">Testar Estrela</button>' : ''}
+        ${!c.over && s.stats.municao > 0 ? '<button id="cs-shoot">Disparar</button>' : ''}
+        ${!c.over && this.activeCombat.canFlee ? `<button id="cs-flee">Fugir (−${this.activeCombat.fleeCost} VIG)</button>` : ''}
+      </div>
+    `;
+    this.combatSlip.querySelector('#cs-round')?.addEventListener('click', () => this.cb.onCombatRound());
+    this.combatSlip.querySelector('#cs-luck')?.addEventListener('click', () => this.cb.onCombatLuck());
+    this.combatSlip.querySelector('#cs-shoot')?.addEventListener('click', () => this.cb.onCombatShoot());
+    this.combatSlip.querySelector('#cs-flee')?.addEventListener('click', () => this.cb.onCombatFlee());
   }
 
   public recordStatChange(stat: string, oldVal: number): void {
@@ -80,31 +137,36 @@ export class NotebookView {
   public render(): void {
     const s = this.getState();
     const purista = s.mode === 'purista';
+    this.renderCombatSlip();
 
     if (!this.expanded) {
       // Vista compacta no alto à esquerda da mesa (idêntica ao wireframe do usuário)
       const histV = this.statHistory['vigor']?.slice(-2) ?? [];
       const strikeV = histV.map((n) => `<del>${n}</del>`).join(' ');
       const daysBoxes = Array.from({ length: 7 }, (_, i) => (i < s.dia ? '☒' : '☐')).join('');
+      const hl = (k: string) => (this.flashStats.has(k) ? ' class="nb-flash"' : '');
+      const deltaStrip = this.recentChanges.length
+        ? `<div class="nb-delta">${this.recentChanges.map((c) => `<span>${this.esc(c)}</span>`).join(' · ')}</div>`
+        : '<div class="nb-compact-hint">clique para abrir, anotar ou desenhar ✎</div>';
       this.el.innerHTML = `
         <div class="nb-spiral"></div>
         <div class="nb-compact" title="Clique para abrir o caderno">
           <div class="nb-compact-head">
             <span class="nb-owner">${s.name ? this.esc(s.name) : 'Caderno do Buscador'}</span>
-            <span class="nb-days-mini" title="Dias de água na vila">${daysBoxes}</span>
+            <span class="nb-days-mini${this.flashStats.has('dia') ? ' nb-flash' : ''}" title="Dias de água na vila">${daysBoxes}</span>
           </div>
           <div class="nb-compact-stats">
-            <span>PER <b>${s.stats.pericia}</b></span>
-            <span>VIG ${strikeV} <b>${s.stats.vigor}</b>/${s.max.vigor}</span>
-            <span>EST <b>${s.stats.estrela}</b></span>
+            <span${hl('pericia')}>PER <b>${s.stats.pericia}</b></span>
+            <span${hl('vigor')}>VIG ${strikeV} <b>${s.stats.vigor}</b>/${s.max.vigor}</span>
+            <span${hl('estrela')}>EST <b>${s.stats.estrela}</b></span>
           </div>
           <div class="nb-compact-res">
-            <span>Água: <b>${s.stats.agua}</b></span>
-            <span>Comida: <b>${s.stats.comida}</b></span>
-            <span>Cargas: <b>${s.stats.cargas}</b></span>
-            <span>Contam: <b>${s.stats.contam}/6</b></span>
+            <span${hl('agua')}>Água: <b>${s.stats.agua}</b></span>
+            <span${hl('comida')}>Comida: <b>${s.stats.comida}</b></span>
+            <span${hl('cargas')}>Cargas: <b>${s.stats.cargas}</b></span>
+            <span${hl('contam')}>Contam: <b>${s.stats.contam}/6</b></span>
           </div>
-          <div class="nb-compact-hint">clique para abrir, anotar ou desenhar ✎</div>
+          ${deltaStrip}
         </div>
       `;
       this.el.querySelector('.nb-compact')?.addEventListener('click', () => {

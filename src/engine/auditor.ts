@@ -15,7 +15,7 @@ export interface PuristSnapshot {
   hadEndDay: boolean;
 }
 
-function describeTerm(t: CondTerm): string {
+export function describeTerm(t: CondTerm): string {
   switch (t.kind) {
     case 'codeword':
       return t.negate ? `não ter a palavra-chave ${t.word}` : `palavra-chave ${t.word}`;
@@ -30,6 +30,19 @@ function describeTerm(t: CondTerm): string {
     case 'rep':
       return `reputação com ${t.faction} ${t.op} ${t.value}`;
   }
+}
+
+/** Retorna texto legível explicando por que uma opção está indisponível (vazio se disponível). */
+export function describeMissingRequirements(state: GameState, action: Action | undefined): string {
+  if (!action) return '';
+  if (action.kind === 'choice' && action.requires.length > 0 && !conditionMet(state, action.requires)) {
+    const missing = action.requires
+      .filter((t) => !conditionMet(state, [t]))
+      .map(describeTerm)
+      .join(' e ');
+    return `Requer: ${missing}`;
+  }
+  return '';
 }
 
 export function snapshotForPurist(state: GameState, node: BookNode | null): PuristSnapshot {

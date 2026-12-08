@@ -20,7 +20,15 @@ import {
   type CombatState,
   type StateEvent,
 } from './engine/rules';
-import { auditPuristAction, auditPuristDeparture, snapshotForPurist, type PuristSnapshot } from './engine/auditor';
+import {
+  auditPuristAction,
+  auditPuristDeparture,
+  describeMissingRequirements,
+  snapshotForPurist,
+  type PuristSnapshot,
+} from './engine/auditor';
+import { itemLabel } from './content/effectText';
+import type { OptionBadge } from './book/bookMesh';
 import { PagePrinter, type Quality } from './print/pagePrinter';
 import { DeskScene } from './desk/scene';
 import { SoundEngine, type DroneMood } from './audio/sound';
@@ -179,6 +187,7 @@ async function bootstrap() {
     },
     onFingerBack: () => useFingerBack(),
     onGoToFront: (nodeId: string) => {
+      if (desk.book.flipping) return;
       const p = book.nodePage[nodeId];
       if (p !== undefined) {
         viewingFrontMatter = true;
@@ -186,6 +195,7 @@ async function bootstrap() {
       }
     },
     onReturnToAdventure: () => {
+      if (desk.book.flipping) return;
       viewingFrontMatter = false;
       const p = book.nodePage[state.node] ?? book.firstAdventure;
       void flipToPage(p, state.node);
@@ -221,6 +231,9 @@ async function bootstrap() {
 
   function refreshMenu(): void {
     const p = book.pages[currentSpread * 2];
+    const advPageIdx = book.nodePage[state.node] ?? book.firstAdventure;
+    const advLabel = book.pages[advPageIdx]?.label ?? '1';
+    menu.setMapFlapState(viewingFrontMatter, advLabel, desk.book.closed);
     menu.renderPanel({
       mode: state.mode,
       auditor: auditorEnabled,
@@ -254,10 +267,46 @@ async function bootstrap() {
   }
 
   function handleEvents(ev: StateEvent[]): void {
+    const chips: string[] = [];
+    const stats: string[] = [];
+    const statShort: Record<string, string> = {
+      pericia: 'PER',
+      vigor: 'VIG',
+      estrela: 'EST',
+      agua: 'Água',
+      comida: 'Comida',
+      municao: 'Mun.',
+      remedios: 'Rem.',
+      cargas: 'Cargas',
+      contam: 'Contam.',
+    };
     for (const e of ev) {
-      if (e.kind === 'stat') notebook.recordStatChange(e.stat, e.from);
+      if (e.kind === 'stat') {
+        notebook.recordStatChange(e.stat, e.from);
+        stats.push(e.stat);
+        const diff = e.to - e.from;
+        if (diff !== 0) chips.push(`${diff > 0 ? '+' : '−'}${Math.abs(diff)} ${statShort[e.stat] ?? e.stat}`);
+      } else if (e.kind === 'codeword') {
+        chips.push(`${e.on ? '+' : '−'}${e.word}`);
+      } else if (e.kind === 'item') {
+        chips.push(`${e.on ? '+' : '−'}${itemLabel(e.id)}`);
+      } else if (e.kind === 'companion') {
+        chips.push(`${e.on ? '+' : '−'}${itemLabel(e.id)}`);
+      } else if (e.kind === 'day') {
+        stats.push('dia');
+        chips.push(`Dia ${e.dia}`);
+      } else if (e.kind === 'weapon') {
+        chips.push(`Arma: ${itemLabel(e.id)}`);
+      } else if (e.kind === 'rep') {
+        const diff = e.to - e.from;
+        if (diff !== 0) chips.push(`${diff > 0 ? '+' : '−'}${Math.abs(diff)} ${e.faction}`);
+      }
     }
-    notebook.render();
+    if (state.mode === 'assistido' && (chips.length || stats.length)) {
+      notebook.notifyChanges(chips, stats);
+    } else {
+      notebook.render();
+    }
     saveGame();
   }
 
@@ -407,18 +456,62 @@ async function bootstrap() {
     return false;
   }
 
+  function badgeForHit(page: PageLayout, hit: Hit): OptionBadge | null {
+    if (state.mode !== 'assistido') return null;
+    const node = page.nodeId ? graph.nodes[page.nodeId] : null;
+    const action = node?.actions[hit.actionIndex];
+    if (!action) return null;
+    if (action.kind === 'combat') return hit.part === 'flee' ? { symbol: '↩', ink: 'warn' } : { symbol: '⚔', ink: 'warn' };
+    if (action.kind === 'test' || action.kind === 'roll') return { symbol: '⚄', ink: 'blue' };
+    if (action.kind === 'choice') {
+      const hasUnlock = action.requires.some((r) => r.kind === 'codeword' || r.kind === 'item' || r.kind === 'companion');
+      if (hasUnlock) return { symbol: '★', ink: 'blue' };
+      const usesWater =
+        action.effects.some((e) => e.type === 'stat' && e.stat === 'agua') ||
+        action.requires.some((r) => r.kind === 'stat' && r.stat === 'agua');
+      if (usesWater) return { symbol: '💧', ink: 'blue' };
+      const costsVigor =
+        action.effects.some((e) => (e.type === 'stat' && (e.stat === 'vigor' || e.stat === 'contam') && e.delta !== 0) || e.type === 'damage');
+      if (costsVigor) return { symbol: '♥', ink: 'warn' };
+      const usesCargas =
+        action.effects.some((e) => e.type === 'stat' && e.stat === 'cargas') ||
+        action.requires.some((r) => r.kind === 'stat' && r.stat === 'cargas');
+      if (usesCargas) return { symbol: '⚡', ink: 'graphite' };
+    }
+    return null;
+  }
+
+  function reasonForDisabled(page: PageLayout, hit: Hit): string {
+    const node = page.nodeId ? graph.nodes[page.nodeId] : null;
+    const action = node?.actions[hit.actionIndex];
+    if (!action) return '';
+    if (action.kind === 'choice') return describeMissingRequirements(state, action);
+    if (action.kind === 'combat' && hit.part === 'main' && activeCombat && !activeCombat.state.won) {
+      return `Vença o combate contra ${activeCombat.state.enemy} no bilhete ao lado`;
+    }
+    if ((action.kind === 'test' || action.kind === 'roll') && resolvedTestTarget && hit.target !== resolvedTestTarget) {
+      return 'O resultado dos dados levou à outra opção';
+    }
+    return '';
+  }
+
   function updateDisabledOverlays(): void {
     const lp = book.pages[currentSpread * 2];
     const rp = book.pages[currentSpread * 2 + 1];
     const dL: number[] = [];
     const dR: number[] = [];
+    const bL: (OptionBadge | null)[] = [];
+    const bR: (OptionBadge | null)[] = [];
     lp?.hits.forEach((h, i) => {
       if (isHitDisabled(lp, h)) dL.push(i);
+      bL.push(badgeForHit(lp, h));
     });
     rp?.hits.forEach((h, i) => {
       if (isHitDisabled(rp, h)) dR.push(i);
+      bR.push(badgeForHit(rp, h));
     });
     desk.book.setDisabledHits(dL, dR);
+    desk.book.setOptionBadges(bL, bR);
   }
 
   async function flipToPage(targetPageIndex: number, targetNodeId: string | null): Promise<void> {
@@ -703,7 +796,10 @@ async function bootstrap() {
   const pointer = new THREE.Vector2();
   let lastHoverKey = '';
 
-  function hitTestBook(clientX: number, clientY: number): { side: 'left' | 'right'; hitIndex: number; hit: Hit } | null {
+  function hitTestBookRaw(
+    clientX: number,
+    clientY: number,
+  ): { side: 'left' | 'right'; hitIndex: number; hit: Hit; page: PageLayout; disabled: boolean } | null {
     if (desk.book.closed || desk.book.flipping) return null;
     const rect = desk.renderer.domElement.getBoundingClientRect();
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -720,16 +816,20 @@ async function bootstrap() {
 
     const page = book.pages[currentSpread * 2 + (side === 'right' ? 1 : 0)];
     if (!page) return null;
-    // No modo Assistido, páginas de outro nó (esmaecidas) não têm opções clicáveis
     if (state.mode === 'assistido' && !viewingFrontMatter && page.nodeId !== state.node) return null;
     for (let i = 0; i < page.hits.length; i++) {
       const h = page.hits[i]!;
       if (px >= h.x - 8 && px <= h.x + h.w + 8 && py >= h.y - 4 && py <= h.y + h.h + 4) {
-        if (isHitDisabled(page, h)) return null;
-        return { side, hitIndex: i, hit: h };
+        return { side, hitIndex: i, hit: h, page, disabled: isHitDisabled(page, h) };
       }
     }
     return null;
+  }
+
+  function hitTestBook(clientX: number, clientY: number): { side: 'left' | 'right'; hitIndex: number; hit: Hit } | null {
+    const r = hitTestBookRaw(clientX, clientY);
+    if (!r || r.disabled) return null;
+    return { side: r.side, hitIndex: r.hitIndex, hit: r.hit };
   }
 
   /** Detecta clique no canto/borda externa da página (ou em página esmaecida) para tentar virar página. */
@@ -756,19 +856,26 @@ async function bootstrap() {
   }
 
   desk.renderer.domElement.addEventListener('mousemove', (e) => {
-    const res = hitTestBook(e.clientX, e.clientY);
-    if (res) {
+    const raw = hitTestBookRaw(e.clientX, e.clientY);
+    if (raw && !raw.disabled) {
+      menu.showReqTip(null);
       document.body.classList.add('pencil-cursor');
-      desk.book.setHover(res.side, res.hitIndex);
-      const k = `${res.side}:${res.hitIndex}`;
+      desk.book.setHover(raw.side, raw.hitIndex);
+      const k = `${raw.side}:${raw.hitIndex}`;
       if (k !== lastHoverKey) {
         lastHoverKey = k;
         sound.playPencil(0.06);
-        // Pré-gera a página destino já durante o hover!
-        const destP = book.nodePage[res.hit.target];
+        const destP = book.nodePage[raw.hit.target];
         if (destP !== undefined) void texProvider.getPageTexture(destP);
       }
+    } else if (raw && raw.disabled && state.mode === 'assistido') {
+      document.body.classList.remove('pencil-cursor');
+      desk.book.setHover(null, -1);
+      lastHoverKey = '';
+      const why = reasonForDisabled(raw.page, raw.hit);
+      menu.showReqTip(why || null, e.clientX, e.clientY);
     } else {
+      menu.showReqTip(null);
       document.body.classList.remove('pencil-cursor');
       desk.book.setHover(null, -1);
       lastHoverKey = '';
@@ -833,6 +940,18 @@ async function bootstrap() {
       void handleManualDiceRoll();
     } else if (e.key === 'c' || e.key === 'C') {
       notebook.toggleExpanded();
+    } else if ((e.key === 'm' || e.key === 'M') && !desk.book.closed && !desk.book.flipping) {
+      if (viewingFrontMatter) {
+        viewingFrontMatter = false;
+        const p = book.nodePage[state.node] ?? book.firstAdventure;
+        void flipToPage(p, state.node);
+      } else {
+        const p = book.nodePage['fm_mapa'];
+        if (p !== undefined) {
+          viewingFrontMatter = true;
+          void flipToPage(p, null);
+        }
+      }
     } else if (e.key === '+' || e.key === '=') {
       desk.adjustZoom(0.25);
     } else if (e.key === '-' || e.key === '_') {

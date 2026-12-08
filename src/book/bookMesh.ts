@@ -64,6 +64,11 @@ interface TurningSheet {
   sheet: ScheduledSheet | null;
 }
 
+export interface OptionBadge {
+  symbol: string;
+  ink: 'graphite' | 'blue' | 'warn';
+}
+
 export interface OverlayState {
   hoverHitIndex: number; // índice em hits da página, -1 se nenhum
   hoverSide: 'left' | 'right' | null;
@@ -73,6 +78,8 @@ export interface OverlayState {
   clickProgress: number; // 0..1 (círculo a lápis 300ms)
   disabledLeft: number[];
   disabledRight: number[];
+  badgesLeft: (OptionBadge | null)[];
+  badgesRight: (OptionBadge | null)[];
   arrivalTap: number; // 0..1 (esmaece após chegar)
   arrivalSide: 'left' | 'right';
   /** No modo Assistido, páginas que pertencem a outro nó ficam esmaecidas */
@@ -131,6 +138,8 @@ export class BookMesh {
     clickProgress: 0,
     disabledLeft: [],
     disabledRight: [],
+    badgesLeft: [],
+    badgesRight: [],
     arrivalTap: 0,
     arrivalSide: 'left',
     dimLeft: false,
@@ -385,6 +394,12 @@ export class BookMesh {
   public setDisabledHits(left: number[], right: number[]): void {
     this.overlay.disabledLeft = left;
     this.overlay.disabledRight = right;
+    this.redrawOverlays();
+  }
+
+  public setOptionBadges(left: (OptionBadge | null)[], right: (OptionBadge | null)[]): void {
+    this.overlay.badgesLeft = left;
+    this.overlay.badgesRight = right;
     this.redrawOverlays();
   }
 
@@ -668,6 +683,7 @@ export class BookMesh {
     }
 
     const disabled = side === 'left' ? this.overlay.disabledLeft : this.overlay.disabledRight;
+    const badges = side === 'left' ? this.overlay.badgesLeft : this.overlay.badgesRight;
     const isDimmed = side === 'left' ? this.overlay.dimLeft : this.overlay.dimRight;
     const canTurn = side === 'left' ? this.overlay.canTurnLeft : this.overlay.canTurnRight;
 
@@ -743,6 +759,29 @@ export class BookMesh {
         ctx.lineTo(x, yMid + Math.sin(x * 0.13 + idx) * 1.4);
       }
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // 1B. Micro-selos sutis a lápis/caneta Bic na margem esquerda de cada opção (apenas Assistido)
+    for (let i = 0; i < layout.hits.length; i++) {
+      const b = badges[i];
+      const h = layout.hits[i];
+      if (!b || !h) continue;
+      const isOff = disabled.includes(i);
+      const bx = Math.max(16, h.x - 18);
+      const by = h.y + 13;
+      ctx.save();
+      ctx.font = '700 15px "Kalam", cursive';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isOff
+        ? 'rgba(92, 82, 70, 0.42)'
+        : b.ink === 'blue'
+          ? 'rgba(26, 71, 166, 0.84)'
+          : b.ink === 'warn'
+            ? 'rgba(139, 46, 46, 0.82)'
+            : 'rgba(48, 42, 35, 0.72)';
+      ctx.fillText(b.symbol, bx, by);
       ctx.restore();
     }
 

@@ -22,10 +22,13 @@ export class MenuView {
   public readonly menuBtn: HTMLButtonElement;
   public readonly panel: HTMLDivElement;
   public readonly diceSlip: HTMLDivElement;
+  public readonly mapFlap: HTMLButtonElement;
+  public readonly reqTip: HTMLDivElement;
   public readonly coverHint: HTMLDivElement;
   public readonly toast: HTMLDivElement;
   public readonly srMirror: HTMLDivElement;
   private open = false;
+  private inMapMode = false;
 
   constructor(private cb: MenuCallbacks) {
     // Post-it / marcador de menu no canto superior direito (wireframe do usuário)
@@ -51,6 +54,22 @@ export class MenuView {
     this.diceSlip.querySelector('#dice-roll-btn')?.addEventListener('click', () => this.cb.onRollDice());
     this.diceSlip.querySelector('#dice-cnt-btn')?.addEventListener('click', () => this.cb.onToggleDiceCount());
 
+    // Ponta dobrada do Mapa da Caldeira saindo pela borda esquerda da mesa
+    this.mapFlap = document.createElement('button');
+    this.mapFlap.className = 'map-flap';
+    this.mapFlap.innerHTML = `<span class="mf-fold"></span><span class="mf-text">Mapa</span>`;
+    this.mapFlap.title = 'Abrir o Mapa da Caldeira (M)';
+    this.mapFlap.addEventListener('click', () => {
+      if (this.inMapMode) this.cb.onReturnToAdventure();
+      else this.cb.onGoToFront('fm_mapa');
+    });
+    document.body.appendChild(this.mapFlap);
+
+    // Dica flutuante discreta sobre opções riscadas (modo Assistido)
+    this.reqTip = document.createElement('div');
+    this.reqTip.className = 'req-tip hidden';
+    document.body.appendChild(this.reqTip);
+
     // Aviso discreto quando o livro está fechado
     this.coverHint = document.createElement('div');
     this.coverHint.className = 'cover-hint';
@@ -67,6 +86,32 @@ export class MenuView {
     this.srMirror.className = 'sr-only';
     this.srMirror.setAttribute('aria-live', 'polite');
     document.body.appendChild(this.srMirror);
+  }
+
+  public setMapFlapState(inFrontMatter: boolean, returnPageLabel: string, bookClosed: boolean): void {
+    this.inMapMode = inFrontMatter;
+    this.mapFlap.classList.toggle('hidden', bookClosed);
+    this.mapFlap.classList.toggle('is-return', inFrontMatter);
+    const txt = this.mapFlap.querySelector('.mf-text');
+    if (txt) {
+      txt.textContent = inFrontMatter ? `↩ pág. ${returnPageLabel || '1'}` : 'Mapa';
+    }
+    this.mapFlap.title = inFrontMatter
+      ? `Voltar à sua página (pág. ${returnPageLabel || '1'})`
+      : 'Abrir o Mapa da Caldeira (M)';
+  }
+
+  public showReqTip(text: string | null, x = 0, y = 0): void {
+    if (!text) {
+      this.reqTip.classList.add('hidden');
+      return;
+    }
+    this.reqTip.textContent = text;
+    this.reqTip.classList.remove('hidden');
+    const left = Math.min(window.innerWidth - 290, Math.max(12, x + 16));
+    const top = Math.min(window.innerHeight - 60, Math.max(12, y - 34));
+    this.reqTip.style.left = `${left}px`;
+    this.reqTip.style.top = `${top}px`;
   }
 
   public showToast(msg: string, ms = 2600): void {
@@ -137,7 +182,7 @@ export class MenuView {
           .map((q) => `<button class="q-btn ${info.quality === q ? 'active' : ''}" data-q="${q}">${q}</button>`)
           .join('')}
       </div>
-      <div class="menu-keys">Atalhos: 1–4 opções · D dados · C caderno · +/−/0 zoom · ←/→ folhear</div>
+      <div class="menu-keys">Atalhos: 1–4 opções · D dados · C caderno · M mapa · +/−/0 zoom · ←/→ folhear</div>
     `;
 
     this.panel.querySelector('[data-act="continue"]')?.addEventListener('click', () => this.toggle(false));
